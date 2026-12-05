@@ -2399,9 +2399,19 @@ For co-op maps (`IsCoopMission=Yes`), the map section additionally supports enem
 
 ```ini
 [MAP_NAME]
-EnemyHouseN=side,color,startingLocation ; 3 integers, enemy house definition for slot `N` (N = 0, 1, ...). Values are
-                                         ;          the house side index, color index and starting-location waypoint.
-AllyHouseN=side,color,startingLocation   ; 3 integers, ally house definition for slot `N`.
+EnemyHouseN=side,color,startingLocation   ; legacy format, fixed in-game side index, in-game color ID, and starting waypoint
+                                         ;          for house slot `N`. Used when expansion for this slot is off.
+AllyHouseN=side,color,startingLocation    ; legacy format for an allied house slot; same fields as `EnemyHouseN`.
+EnableEnemyHouseExpands=false            ; boolean, enable expanded enemy-house definitions for slots 0-7. Default: false.
+EnableEnemyHouseExpandN=                ; boolean, per-slot override for `EnableEnemyHouseExpands`; `N` is 0-7.
+EnableAllyHouseExpands=false             ; boolean, enable expanded ally-house definitions for slots 0-7. Default: false.
+EnableAllyHouseExpandN=                 ; boolean, per-slot override for `EnableAllyHouseExpands`; `N` is 0-7.
+EnemyHouseN.SideRandoms=                 ; comma-separated in-game side indices to randomly choose from for slot `N`.
+EnemyHouseN.ColorRandoms=                ; comma-separated in-game color IDs to randomly choose from for slot `N`.
+EnemyHouseN.StartingLocation=            ; integer, starting-location waypoint for slot `N`.
+AllyHouseN.SideRandoms=                  ; comma-separated in-game side indices to randomly choose from for slot `N`.
+AllyHouseN.ColorRandoms=                 ; comma-separated in-game color IDs to randomly choose from for slot `N`.
+AllyHouseN.StartingLocation=             ; integer, starting-location waypoint for slot `N`.
 DisallowedPlayerSides=                   ; comma-separated integers, side indices that no player may select (also valid
                                          ;          on map sections, not only game modes).
 DisallowedPlayerColors=                  ; comma-separated integers, color indices that no player may select.
@@ -2409,7 +2419,32 @@ DisallowedPlayerSides.StartN=            ; comma-separated integers, per-startin
 DisallowedPlayerColors.StartN=           ; comma-separated integers, per-starting-location color restrictions.
 ```
 
-`EnemyHouseN`/`AllyHouseN` are only parsed when `IsCoopMission=Yes`.
+`EnemyHouseN`/`AllyHouseN` settings are only parsed when `IsCoopMission=Yes`. The legacy three-value form remains
+supported and is used whenever expansion for that slot is disabled. Legacy entries with indices above 7 are also
+read for compatibility. The bulk switch enables expansion for slots
+0-7 by default. If a per-slot `EnableEnemyHouseExpandN` or `EnableAllyHouseExpandN` key is present, its value takes
+priority over the corresponding bulk switch; set it to `no` to use the legacy value for that slot or `yes` to enable
+expansion while the bulk switch is off. When a slot is expanded, its legacy three-value value is ignored. Each
+expanded slot requires non-empty `SideRandoms` and `ColorRandoms` lists and an integer `StartingLocation`. One
+candidate is selected from each random list using the match's shared random seed. Side indices use the game's
+house/country indices; color indices use in-game color IDs (the fourth field of `GameOptions.ini` `[MPColors]`).
+
+For example, the following keeps enemy slot 2 in the legacy format while expanding the other enemy slots, and
+enables ally slot 0 even though the bulk ally switch is off:
+
+```ini
+EnableEnemyHouseExpands=yes
+EnableEnemyHouseExpand2=no
+EnemyHouse2=0,3,5
+EnemyHouse0.SideRandoms=0,1
+EnemyHouse0.ColorRandoms=2,3,4
+EnemyHouse0.StartingLocation=4
+
+EnableAllyHouseExpand0=yes
+AllyHouse0.SideRandoms=0
+AllyHouse0.ColorRandoms=1,5
+AllyHouse0.StartingLocation=2
+```
 
 #### Custom Multiplayer Map Files
 

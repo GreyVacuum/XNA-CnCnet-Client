@@ -2429,9 +2429,19 @@ MissionIniOptions=Spawn:A1:S1,Map:A2:S2
 
 ```ini
 [MAP_NAME]
-EnemyHouseN=side,color,startingLocation ; 3 integers, 槽位 `N`（N = 0、1、...）的敌军房子定义。值为房子的
-                                         ;          阵营索引、颜色索引与起始位置路径点。
-AllyHouseN=side,color,startingLocation   ; 3 integers, 槽位 `N` 的友军房子定义。
+EnemyHouseN=side,color,startingLocation   ; 旧格式，固定的游戏内部阵营索引、游戏内颜色 ID 和起始位置路径点，槽位 `N`。
+                                         ;          对应槽位未启用扩展时使用。
+AllyHouseN=side,color,startingLocation    ; 友军槽位的旧格式，字段含义与 `EnemyHouseN` 相同。
+EnableEnemyHouseExpands=false            ; boolean, 开启槽位 0–7 的扩展敌军房子定义。默认：false。
+EnableEnemyHouseExpandN=                ; boolean, 敌军槽位 `N` 的单项开关；存在时优先于总开关，`N` 为 0–7。
+EnableAllyHouseExpands=false             ; boolean, 开启槽位 0–7 的扩展友军房子定义。默认：false。
+EnableAllyHouseExpandN=                 ; boolean, 友军槽位 `N` 的单项开关；存在时优先于总开关，`N` 为 0–7。
+EnemyHouseN.SideRandoms=                 ; 逗号分隔的游戏内部阵营索引；槽位 `N` 将从列表中随机选择。
+EnemyHouseN.ColorRandoms=                ; 逗号分隔的游戏内部颜色 ID；槽位 `N` 将从列表中随机选择。
+EnemyHouseN.StartingLocation=            ; integer, 槽位 `N` 的起始位置路径点。
+AllyHouseN.SideRandoms=                  ; 逗号分隔的游戏内部阵营索引；槽位 `N` 将从列表中随机选择。
+AllyHouseN.ColorRandoms=                 ; 逗号分隔的游戏内部颜色 ID；槽位 `N` 将从列表中随机选择。
+AllyHouseN.StartingLocation=             ; integer, 槽位 `N` 的起始位置路径点。
 DisallowedPlayerSides=                   ; 逗号分隔的整数，任何玩家都不可选的阵营索引（地图段同样有效，
                                          ;          不仅限于游戏模式）。
 DisallowedPlayerColors=                  ; 逗号分隔的整数，任何玩家都不可选的颜色索引。
@@ -2439,7 +2449,28 @@ DisallowedPlayerSides.StartN=            ; 逗号分隔的整数，按起始位�
 DisallowedPlayerColors.StartN=           ; 逗号分隔的整数，按起始位置区分的颜色限制。
 ```
 
-`EnemyHouseN`/`AllyHouseN` 仅在 `IsCoopMission=Yes` 时解析。
+`EnemyHouseN`/`AllyHouseN` 仅在 `IsCoopMission=Yes` 时解析。旧的三值格式仍受支持：对应槽位未启用扩展时，使用旧值；索引大于 7 的旧格式也会继续解析，以保持兼容。
+总开关开启时，槽位 0–7 默认全部启用扩展。如果存在单项 `EnableEnemyHouseExpandN` 或
+`EnableAllyHouseExpandN`，其值优先于相应总开关：设为 `no` 可关闭单个槽位并回退使用该槽位的旧值；总开关关闭时
+设为 `yes` 可单独启用槽位扩展。扩展启用时，该槽位的旧三值将被忽略。每个启用扩展的槽位都必须提供非空的
+`SideRandoms`、`ColorRandoms` 列表及整数 `StartingLocation`。客户端使用本局共享随机种子分别从两个列表中选取
+阵营和颜色。阵营值为游戏国家/房屋索引；颜色值为游戏内颜色 ID（`GameOptions.ini` `[MPColors]` 每项的第四个字段）。
+
+例如，下面的配置启用所有敌军槽位，但槽位 2 回退使用旧格式；友军总开关关闭时，单独启用友军槽位 0：
+
+```ini
+EnableEnemyHouseExpands=yes
+EnableEnemyHouseExpand2=no
+EnemyHouse2=0,3,5
+EnemyHouse0.SideRandoms=0,1
+EnemyHouse0.ColorRandoms=2,3,4
+EnemyHouse0.StartingLocation=4
+
+EnableAllyHouseExpand0=yes
+AllyHouse0.SideRandoms=0
+AllyHouse0.ColorRandoms=1,5
+AllyHouse0.StartingLocation=2
+```
 
 #### 自定义多人地图文件
 
