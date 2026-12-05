@@ -2271,6 +2271,8 @@ MapCodeIniName=                        ; string,  `INI/Map Code/` 中地图代�
 RandomizedMapCodeIniNames=             ; 逗号分隔的字符串，额外的随机化地图代码 INI 名称。别名：
                                        ;          RandomizedMapCodeININames。
 RandomizedMapCodesCount=1              ; integer, 要挑选的随机化地图代码数量。
+MissionIniOptions=Spawn:A1:S1,Map:A2:S2 ; 逗号分隔的 `方向:源段:目标段` 映射。将 MPMaps.ini 中源段的全部键值对复制到
+                                        ;          spawn.ini（`Spawn`）或 spawnmap.ini（`Map`）的目标段。默认：无。
 ```
 
 #### GameModeMapBase 属性
@@ -2278,6 +2280,8 @@ RandomizedMapCodesCount=1              ; integer, 要挑选的随机化地图代
 
 
 以下属性由地图（`MPMaps.ini` 的地图段）与游戏模式共用。当地图和游戏模式同时定义同一属性时，除非另有说明，地图值优先。
+
+`MissionIniOptions` 可以同时配置在游戏模式段和 `MPMaps.ini` 地图段中。优先级从低到高为：**`MPMaps.ini` 中的 GameMode 段 < `MPMaps.ini` 地图段 < 自定义 `.map` 文件的 `[Basic]` 段**。所有已配置的映射都会按此顺序应用；高优先级映射只有在写入相同目标段、相同键时才覆盖低优先级映射，其他键会保留。源段从定义该映射的同一文件读取：GameMode 段和 `MPMaps.ini` 地图段使用 `MPMaps.ini`，`[Basic]` 使用 `.map` 文件。
 
 ```ini
 ; 地图段键：
@@ -2403,7 +2407,8 @@ MissionIniOptions=Spawn:A1:S1,Map:A2:S2
 
 生成的 `spawn.ini` 会包含 `[S1]` 段及 `223=y`；`spawnmap.ini` 会包含 `[S2]` 段及 `114=n`。
 
-映射按配置顺序应用；多个映射写入同一目标段的同一键时，后项覆盖前项。`Spawn` 映射在保存
+不同配置层的优先级从低到高为：`MPMaps.ini` 的 GameMode 段 < `MPMaps.ini` 地图段 < `.map` 文件
+`[Basic]` 段。同一目标段和键发生冲突时，高优先级项覆盖低优先级项；其他键仍保留。`Spawn` 映射在保存
 `spawn.ini` 前应用。`Map` 映射在游戏模式地图规则和 `GlobalCode.ini` 之后应用。多人游戏随后
 还会应用 `MultiplayerGlobalCode.ini`；难度地图代码和大厅控件也在其后处理，因此这些后续写入
 可能覆盖同名键。
@@ -2457,6 +2462,8 @@ UnitCount=-1                          ; integer, 初始单位数量（-1 = 默�
 NeutralColor=-1                       ; integer, 中立颜色索引（-1 = 默认）。
 SpecialColor=-1                       ; integer, 特殊颜色索引（-1 = 默认）。
 Bases=                                ; boolean, 玩家是否以基地开局。
+MissionIniOptions=Spawn:A1:S1,Map:A2:S2 ; 逗号分隔的 `方向:源段:目标段` 映射。源段从当前 `.map` 文件查找；`Spawn` 写入
+                                        ;          spawn.ini，`Map` 写入 spawnmap.ini。格式错误或源段缺失会记日志并跳过。默认：无。
 ExtraIniName=                         ; string,  要合并的额外地图代码 INI（别名：ExtraININame）。
 
 [Map]
@@ -2474,7 +2481,15 @@ Height=0                              ; integer,（非等距地图）地图高�
 
 [ForcedSpawnIniOptions]
 ; 键写入 spawn.ini（固定段名）。
+
+[A1]
+223=y
+
+[A2]
+114=n
 ```
+
+上述 `[Basic]` 映射会使生成的 `spawn.ini` 包含 `[S1]` 段及 `223=y`，`spawnmap.ini` 包含 `[S2]` 段及 `114=n`。源段 `[A1]` 和 `[A2]` 必须位于同一个 `.map` 文件中。如果该地图也在 `MPMaps.ini` 中配置，地图段映射会先于 `[Basic]` 映射应用。
 
 这些内部段同样可以定义客户端侧键（`ClientMinPlayer`、`ClientMaxPlayer`、`AllowedStartingLocations` 等），而不仅限于 `MPMaps.ini`。
 

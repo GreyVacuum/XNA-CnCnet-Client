@@ -2232,11 +2232,17 @@ MapCodeIniName=                        ; string,  name of the map code INI file 
 RandomizedMapCodeIniNames=             ; comma-separated strings, additional randomized map code INI names. Alias:
                                        ;          RandomizedMapCodeININames.
 RandomizedMapCodesCount=1              ; integer, how many of the randomized map codes to pick.
+MissionIniOptions=Spawn:A1:S1,Map:A2:S2 ; comma-separated `Direction:SourceSection:TargetSection` mappings. Copies
+                                        ;          every key-value pair from each source section in MPMaps.ini to the
+                                        ;          target section in spawn.ini (`Spawn`) or spawnmap.ini (`Map`).
+                                        ;          Default: none.
 ```
 
 #### GameModeMapBase Properties
 
 The following properties are shared between maps (in `MPMaps.ini` map sections) and game modes. When both a map and its game mode define the same property, the map value takes priority unless noted otherwise.
+
+`MissionIniOptions` can be set in both the game mode section and an `MPMaps.ini` map section. The precedence from lowest to highest is **GameMode section in `MPMaps.ini` < map section in `MPMaps.ini` < `[Basic]` in the custom `.map` file**. All configured mappings are applied in that order; a higher-priority mapping overrides a lower-priority one only when both write the same target section and key. Source sections are read from the same file as their mapping: `MPMaps.ini` for game mode/map sections and the `.map` file for `[Basic]`.
 
 ```ini
 ; Map section keys:
@@ -2370,10 +2376,12 @@ MissionIniOptions=Spawn:A1:S1,Map:A2:S2
 The generated `spawn.ini` contains `[S1]` with `223=y`; `spawnmap.ini` contains `[S2]` with `114=n`.
 
 Mappings are applied in the order listed; later mappings win when they write the same target key.
-`Spawn` mappings are applied immediately before `spawn.ini` is saved. `Map` mappings run after
-game-mode map rules and `GlobalCode.ini`. Multiplayer sessions then apply `MultiplayerGlobalCode.ini`;
-difficulty map code and lobby controls also run afterward, so these later passes can replace an
-overlapping key.
+Across configuration levels, priority increases in this order: GameMode in `MPMaps.ini` < map section
+in `MPMaps.ini` < `[Basic]` in the `.map` file. Only overlapping target section/key pairs are overridden;
+mappings for other keys remain in effect. `Spawn` mappings are applied immediately before
+`spawn.ini` is saved. `Map` mappings run after game-mode map rules and `GlobalCode.ini`. Multiplayer
+sessions then apply `MultiplayerGlobalCode.ini`; difficulty map code and lobby controls also run
+afterward, so these later passes can replace an overlapping key.
 
 **`ExtraTextureN` map preview icons**
 
@@ -2442,7 +2450,18 @@ Height=0                              ; integer, (non-isometric) map height.
 
 [ForcedSpawnIniOptions]
 ; Keys are written to spawn.ini (fixed section name).
+
+[A1]
+223=y
+
+[A2]
+114=n
 ```
+
+With the `[Basic]` mapping shown above, the generated `spawn.ini` contains `[S1]` with `223=y`, and
+`spawnmap.ini` contains `[S2]` with `114=n`. The source sections (`[A1]` and `[A2]`) must be in the
+same `.map` file. If the map is also configured in `MPMaps.ini`, its map-section mappings are applied
+before the `[Basic]` mappings.
 
 The same client-side keys (`ClientMinPlayer`, `ClientMaxPlayer`, `AllowedStartingLocations`, ...) can also be defined in these internal sections instead of `MPMaps.ini`.
 
