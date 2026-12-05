@@ -788,17 +788,22 @@ namespace DTAClient.Domain.Multiplayer
 
             if (isCoop)
             {
-                int NextRandomSide() => pseudoRandom.Next(0, sideCount);
-
                 var allyHouses = coopInfo.AllyHouses;
                 var enemyHouses = coopInfo.EnemyHouses;
 
                 int multiId = totalPlayerCount + 1;
                 foreach (var houseInfo in allyHouses.Concat(enemyHouses))
                 {
+                    int side = houseInfo.SideRandoms.Count > 0
+                        ? houseInfo.SideRandoms[pseudoRandom.Next(houseInfo.SideRandoms.Count)]
+                        : houseInfo.Side == -1 ? pseudoRandom.Next(0, sideCount) : houseInfo.Side;
+                    int color = houseInfo.ColorRandoms.Count > 0
+                        ? houseInfo.ColorRandoms[pseudoRandom.Next(houseInfo.ColorRandoms.Count)]
+                        : houseInfo.Color;
+
                     spawnIni.SetIntValue("HouseHandicaps", "Multi" + multiId, coopDifficultyLevel);
-                    spawnIni.SetIntValue("HouseCountries", "Multi" + multiId, houseInfo.Side == -1 ? NextRandomSide() : houseInfo.Side);
-                    spawnIni.SetIntValue("HouseColors", "Multi" + multiId, houseInfo.Color);
+                    spawnIni.SetIntValue("HouseCountries", "Multi" + multiId, side);
+                    spawnIni.SetIntValue("HouseColors", "Multi" + multiId, color);
                     spawnIni.SetIntValue("SpawnLocations", "Multi" + multiId, houseInfo.StartingLocation);
 
                     multiId++;

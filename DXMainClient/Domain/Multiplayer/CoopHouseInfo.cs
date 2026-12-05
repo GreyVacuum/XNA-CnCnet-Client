@@ -1,6 +1,4 @@
-﻿using Rampastring.Tools;
-using System.Collections.Generic;
-using System;
+﻿using System.Collections.Generic;
 
 namespace DTAClient.Domain.Multiplayer
 {
@@ -13,43 +11,43 @@ namespace DTAClient.Domain.Multiplayer
         {
             Side = side;
             Color = color;
+            SideRandoms = new List<int>();
+            ColorRandoms = new List<int>();
+            StartingLocation = startingLocation;
+        }
+
+        public CoopHouseInfo(List<int> sideRandoms, List<int> colorRandoms, int startingLocation)
+        {
+            Side = -1;
+            Color = -1;
+            SideRandoms = sideRandoms;
+            ColorRandoms = colorRandoms;
             StartingLocation = startingLocation;
         }
 
         /// <summary>
-        /// The index of the enemy house's side.
+        /// The fixed side index used by the legacy house definition.
         /// </summary>
         public int Side;
 
         /// <summary>
-        /// The index of the enemy house's color.
+        /// The fixed color index used by the legacy house definition.
         /// </summary>
         public int Color;
+
+        /// <summary>
+        /// The side indices from which a side is randomly selected.
+        /// </summary>
+        public List<int> SideRandoms;
+
+        /// <summary>
+        /// The in-game color indices from which a color is randomly selected.
+        /// </summary>
+        public List<int> ColorRandoms;
 
         /// <summary>
         /// The starting location waypoint of the enemy house.
         /// </summary>
         public int StartingLocation;
-
-        public static List<CoopHouseInfo> GetGenericHouseInfoList(IniSection iniSection, string keyName)
-        {
-            var houseList = new List<CoopHouseInfo>();
-
-            for (int i = 0; ; i++)
-            {
-                string[] houseInfo = iniSection.GetStringValue(keyName + i, string.Empty).Split(
-                    new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
-
-                if (houseInfo.Length == 0)
-                    break;
-
-                int[] info = Conversions.IntArrayFromStringArray(houseInfo);
-                var chInfo = new CoopHouseInfo(info[0], info[1], info[2]);
-
-                houseList.Add(new CoopHouseInfo(info[0], info[1], info[2]));
-            }
-
-            return houseList;
-        }
     }
 }
