@@ -406,6 +406,7 @@ namespace DTAClient.Domain.Multiplayer
 
                 string missionIniOptionsValue = iniFile.GetStringValue(BaseFilePath, "MissionIniOptions", string.Empty);
                 missionIniOptions = MissionIniOptionsParser.Parse(iniFile, missionIniOptionsValue, $"map {BaseFilePath} in MPMaps.ini");
+                missionIniOptions.AddRange(ParseCustomMapMissionIniOptionsFromMapFile(CompleteFilePath));
 
                 ExtraININame = section.GetStringValueOrNull("ExtraIniName") ?? section.GetStringValueOrNull("ExtraININame");
 
@@ -497,7 +498,11 @@ namespace DTAClient.Domain.Multiplayer
         /// <summary>Returns the loaded INI file of a custom map.</summary>
         private IniFile GetCustomMapIniFile(bool loadPreviewTextureSection = true)
         {
-            var customMapIni = new IniFile { FilePath = SafePath.CombineFilePath(customMapFilePath) };
+            var customMapIni = new IniFile
+            {
+                FilePath = SafePath.CombineFilePath(customMapFilePath),
+                Encoding = MapCodeHelper.GetMapEncoding(customMapFilePath)
+            };
             customMapIni.AddSection("Basic");
             customMapIni.AddSection("Map");
             customMapIni.AddSection("Waypoints");
@@ -514,6 +519,46 @@ namespace DTAClient.Domain.Multiplayer
             customMapIni.Parse();
 
             return customMapIni;
+        }
+
+        private List<MissionIniOption> ParseCustomMapMissionIniOptionsFromMapFile(string mapFilePath)
+        {
+            try
+            {
+                var mapIni = new IniFile
+                {
+                    FilePath = SafePath.CombineFilePath(mapFilePath),
+                    Encoding = MapCodeHelper.GetMapEncoding(mapFilePath)
+                };
+                mapIni.AddSection("Basic");
+                mapIni.AllowNewSections = false;
+                mapIni.Parse();
+
+                return ParseCustomMapMissionIniOptions(mapIni.GetSection("Basic"), mapFilePath);
+            }
+            catch (Exception ex)
+            {
+                Logger.Log($"Failed to read [Basic] MissionIniOptions from map {mapFilePath}: {ex.Message}");
+                return new List<MissionIniOption>(0);
+            }
+        }
+
+        private List<MissionIniOption> ParseCustomMapMissionIniOptions(IniSection basicSection, string mapFilePath)
+        {
+            string missionIniOptionsValue = basicSection?.GetStringValue("MissionIniOptions", string.Empty);
+            if (string.IsNullOrWhiteSpace(missionIniOptionsValue))
+                return new List<MissionIniOption>(0);
+
+            try
+            {
+                var mapIni = new IniFile(mapFilePath, MapCodeHelper.GetMapEncoding(mapFilePath));
+                return MissionIniOptionsParser.Parse(mapIni, missionIniOptionsValue, $"map {mapFilePath} [Basic]");
+            }
+            catch (Exception ex)
+            {
+                Logger.Log($"Failed to parse MissionIniOptions from [Basic] in map {mapFilePath}: {ex.Message}");
+                return new List<MissionIniOption>(0);
+            }
         }
 
         /// <summary>
@@ -569,6 +614,7 @@ namespace DTAClient.Domain.Multiplayer
                 CalculateSHA();
 
                 InitializeBaseSettingsFromIniSection(basicSection, isCustomMap: true);
+                missionIniOptions = ParseCustomMapMissionIniOptions(basicSection, customMapFilePath);
 
                 Credits = basicSection.GetIntValue("Credits", -1);
                 UnitCount = basicSection.GetIntValue("UnitCount", -1);
@@ -639,6 +685,9 @@ namespace DTAClient.Domain.Multiplayer
                 Debug.Assert(false, "The map SHA1 should not be recalculated after deserialization. Remove the Map object from cache when the map file changes instead.");
                 CalculateSHA();
             }
+
+            if (!string.IsNullOrWhiteSpace(customMapFilePath))
+                missionIniOptions = ParseCustomMapMissionIniOptionsFromMapFile(customMapFilePath);
         }
 
         private void ParseForcedOptions(IniFile iniFile, string forcedOptionsSection)

@@ -2623,6 +2623,7 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
             ReplayManager.PrepareRecording(spawnIni, Map.UntranslatedName);
 
+            GameMode.ApplyMissionIniOptionsToSpawnIni(spawnIni);
             Map.ApplyMissionIniOptionsToSpawnIni(spawnIni);
             spawnIni.WriteIniFile();
 
@@ -2748,6 +2749,7 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
             MapCodeHelper.ApplyMapCode(mapIni, globalCodeIni);
 
+            GameMode.ApplyMissionIniOptionsToMapIni(mapIni);
             Map.ApplyMissionIniOptionsToMapIni(mapIni);
 
             if (isMultiplayer)
