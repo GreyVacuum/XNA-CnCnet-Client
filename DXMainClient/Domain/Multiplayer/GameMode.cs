@@ -1,6 +1,8 @@
 ﻿using ClientCore;
 using ClientCore.Extensions;
 
+using DTAClient.Domain;
+
 using Rampastring.Tools;
 
 using System;
@@ -98,6 +100,7 @@ namespace DTAClient.Domain.Multiplayer
         public List<KeyValuePair<string, int>> ForcedDropDownValues = new List<KeyValuePair<string, int>>();
 
         private List<KeyValuePair<string, string>> ForcedSpawnIniOptions = new List<KeyValuePair<string, string>>();
+        private List<MissionIniOption> missionIniOptions = new List<MissionIniOption>(0);
 
         public GameMode Clone()
         {
@@ -117,6 +120,7 @@ namespace DTAClient.Domain.Multiplayer
             clone.ForcedCheckBoxValues = [.. clone.ForcedCheckBoxValues];
             clone.ForcedDropDownValues = [.. clone.ForcedDropDownValues];
             clone.ForcedSpawnIniOptions = [.. clone.ForcedSpawnIniOptions];
+            clone.missionIniOptions = [.. clone.missionIniOptions];
             clone.randomizedMapCodeININames = [.. clone.randomizedMapCodeININames];
 
             return clone;
@@ -162,6 +166,8 @@ namespace DTAClient.Domain.Multiplayer
             ParseForcedOptions(forcedOptionsIni);
 
             ParseSpawnIniOptions(forcedOptionsIni);
+            missionIniOptions = MissionIniOptionsParser.Parse(forcedOptionsIni,
+                section.GetStringValue("MissionIniOptions", string.Empty), $"game mode {Name} in MPMaps.ini");
         }
 
         private void InitializeStartSpecificDisallowedLists()
@@ -219,6 +225,16 @@ namespace DTAClient.Domain.Multiplayer
         {
             foreach (KeyValuePair<string, string> key in ForcedSpawnIniOptions)
                 spawnIni.SetStringValue("Settings", key.Key, key.Value);
+        }
+
+        public void ApplyMissionIniOptionsToSpawnIni(IniFile spawnIni)
+        {
+            MissionIniOptionsParser.Apply(spawnIni, missionIniOptions, MissionIniOptionDirection.Spawn);
+        }
+
+        public void ApplyMissionIniOptionsToMapIni(IniFile mapIni)
+        {
+            MissionIniOptionsParser.Apply(mapIni, missionIniOptions, MissionIniOptionDirection.Map);
         }
 
         public List<IniFile> GetMapRulesIniFiles(Random pseudoRandom)
