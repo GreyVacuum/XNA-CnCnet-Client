@@ -1444,12 +1444,40 @@ ScenarioMapINI=                      ; string,  parsed as a boolean; overrides t
 Supplement=                          ; boolean, overrides `CustomMissionSupplementEnable.Battle` for this mission. Default:
                                      ;          the `CustomMissionSupplementEnable.Battle` configuration value (for custom
                                      ;          missions: `CustomMissionSupplementEnable.Custom`).
-MissionSpawnIniOptions=              ; string,  name of a section in `INI/Battle.ini`. When the mission is played, every
-                                     ;          key-value pair of that section is written into the `[spawnmap.ini]`
-                                     ;          section of `spawn.ini`. Default: empty (no section applied). For custom
-                                     ;          missions this key is read from `[ClientMissionConfig]`, but the referenced
-                                     ;          section is still resolved from `INI/Battle.ini`, not from the map file.
+MissionIniOptions=Spawn:A1:S1,Map:A2:S2 ; string, comma-separated `Direction:SourceSection:TargetSection` mappings. Each
+                                       ;         mapping copies every key-value pair from `[SourceSection]` into
+                                       ;         `[TargetSection]`; key names and values are unchanged. `Spawn` writes
+                                       ;         to spawn.ini, while `Map` writes to the generated spawnmap.ini. Any
+                                       ;         number of mappings may be mixed between the two directions. Direction
+                                       ;         names are case-insensitive. Source sections are resolved in
+                                       ;         `INI/Battle.ini`; for custom missions, the option is read from
+                                       ;         `[ClientMissionConfig]`, but sources still come from `Battle.ini`.
+                                       ;         A valid `Map` mapping forces the mission map to be copied to
+                                       ;         spawnmap.ini when the scenario path is valid, even if
+                                       ;         `CopyMissionsToSpawnmapINI` or `ScenarioMapINI` disables copying.
+                                       ;         Invalid mappings and missing source sections are logged and skipped.
+                                       ;         Default: empty (no mappings applied).
 ```
+
+For example, in `INI/Battle.ini`:
+
+```ini
+[MISSION_SECTION]
+MissionIniOptions=Spawn:A1:S1,Map:A2:S2
+
+[A1]
+223=y
+
+[A2]
+114=n
+```
+
+The generated `spawn.ini` contains `[S1]` with `223=y`; `spawnmap.ini` contains `[S2]` with `114=n`.
+
+Mappings are applied in the order listed. If multiple mappings write the same key in the same target
+section, the later mapping wins. Campaign `Spawn` mappings run before campaign checkboxes, dropdowns,
+and `CampaignForcedSpawnIniOptions`; later writes can replace an overlapping key. Campaign `Map`
+mappings run after the campaign checkbox and dropdown map code.
 
 The `[Battles]` section of `Battle.ini` maps list entries to mission sections:
 
@@ -2314,14 +2342,38 @@ ForcedOptions=                         ; comma-separated strings, names of INI s
                                        ;          checkbox/dropdown values. Default: none.
 ForcedSpawnIniOptions=                 ; comma-separated strings, names of INI sections whose key-value pairs are
                                        ;          written to spawn.ini. Default: none.
-MissionSpawnMapIniOptions=SourceSection:TargetSection[,More:More] ; comma-separated section mappings. For each
-                                       ;          `SourceSection:TargetSection` pair, all keys of `[SourceSection]` (a
-                                       ;          section of this map's `MPMaps.ini` entry) are copied into
-                                       ;          `[TargetSection]` of the generated map INI (spawnmap.ini) at game
-                                       ;          launch, after map codes are applied. Default: none.
+MissionIniOptions=Spawn:A1:S1,Map:A2:S2 ; comma-separated `Direction:SourceSection:TargetSection` mappings. Each
+                                        ;          mapping copies every key-value pair from `[SourceSection]` into
+                                        ;          `[TargetSection]`, without changing key names or values. `Spawn`
+                                        ;          writes to spawn.ini; `Map` writes to the generated map INI
+                                        ;          (spawnmap.ini). Any number of mappings may be mixed between both
+                                        ;          directions; direction names are case-insensitive. Source sections
+                                        ;          are resolved in MPMaps.ini. Invalid mappings and missing source
+                                        ;          sections are logged and skipped. Default: none.
 ExtraIniName=MyExtraCode.ini           ; string,  filename in `INI/Map Code/` to consolidate into the map INI at game
                                        ;          launch. Alias: ExtraININame.
 ```
+
+For example, in `MPMaps.ini`:
+
+```ini
+[MAP_NAME]
+MissionIniOptions=Spawn:A1:S1,Map:A2:S2
+
+[A1]
+223=y
+
+[A2]
+114=n
+```
+
+The generated `spawn.ini` contains `[S1]` with `223=y`; `spawnmap.ini` contains `[S2]` with `114=n`.
+
+Mappings are applied in the order listed; later mappings win when they write the same target key.
+`Spawn` mappings are applied immediately before `spawn.ini` is saved. `Map` mappings run after
+game-mode map rules and `GlobalCode.ini`. Multiplayer sessions then apply `MultiplayerGlobalCode.ini`;
+difficulty map code and lobby controls also run afterward, so these later passes can replace an
+overlapping key.
 
 **`ExtraTextureN` map preview icons**
 
