@@ -1506,11 +1506,35 @@ ScenarioMapINI=                      ; string,  按布尔值解析；为此任�
 Supplement=                          ; boolean, 为此任务覆盖 `CustomMissionSupplementEnable.Battle`。默认：
                                      ;          `CustomMissionSupplementEnable.Battle` 配置值（自定义任务为
                                      ;          `CustomMissionSupplementEnable.Custom`）。
-MissionSpawnIniOptions=              ; string,  `INI/Battle.ini` 中一个段的名称。播放任务时，该段的每个
-                                     ;          键值对都会写入 spawn.ini 的 `[spawnmap.ini]` 段。
-                                     ;          默认：空（不应用任何段）。自定义任务从 `[ClientMissionConfig]`
-                                     ;          读取该键，但引用的段仍然从 `INI/Battle.ini` 解析，而非地图文件。
+MissionIniOptions=Spawn:A1:S1,Map:A2:S2 ; string, 逗号分隔的 `方向:源段:目标段` 映射。每项会将 `[源段]` 中的所有
+                                        ;          键值对复制到 `[目标段]`，键名和值均保持不变。`Spawn` 写入
+                                        ;          spawn.ini，`Map` 写入生成的 spawnmap.ini；两种方向可混合配置，
+                                        ;          数量不限；方向名称不区分大小写。源段从 `INI/Battle.ini` 查找。
+                                        ;          自定义任务从 `[ClientMissionConfig]` 读取此键，但源段仍来自
+                                        ;          `Battle.ini`。场景路径有效时，有效的 `Map` 映射会强制将任务地图
+                                        ;          复制为 spawnmap.ini，即使 `CopyMissionsToSpawnmapINI` 或
+                                        ;          `ScenarioMapINI` 禁用了复制。格式错误或源段缺失会记日志并跳过。
+                                        ;          默认：空（不应用映射）。
 ```
+
+例如，在 `INI/Battle.ini` 中：
+
+```ini
+[MISSION_SECTION]
+MissionIniOptions=Spawn:A1:S1,Map:A2:S2
+
+[A1]
+223=y
+
+[A2]
+114=n
+```
+
+生成的 `spawn.ini` 会包含 `[S1]` 段及 `223=y`；`spawnmap.ini` 会包含 `[S2]` 段及 `114=n`。
+
+映射按配置顺序应用；多个映射写入同一目标段的同一键时，后项覆盖前项。战役的 `Spawn` 映射
+先于战役复选框、下拉框及 `CampaignForcedSpawnIniOptions` 应用，因此后续同名写入可能覆盖映射值。
+战役的 `Map` 映射则在复选框和下拉框的地图代码之后应用。
 
 `Battle.ini` 的 `[Battles]` 段把列表条目映射到任务段：
 
@@ -2355,14 +2379,34 @@ TeamStartMappingN=A,B,C,D             ; 逗号分隔的队伍代码，队伍起�
 TeamStartMappingNName=                 ; string,  队伍起始映射名称。
 ForcedOptions=                         ; 逗号分隔的字符串，其键成为强制的复选框/下拉框值的 INI 段名。默认：无。
 ForcedSpawnIniOptions=                 ; 逗号分隔的字符串，其键值对写入 spawn.ini 的 INI 段名。默认：无。
-MissionSpawnMapIniOptions=SourceSection:TargetSection[,More:More] ; 逗号分隔的段映射。每个
-                                       ;          `SourceSection:TargetSection` 对会把 `[SourceSection]`（本地图在
-                                       ;          `MPMaps.ini` 中的条目所属段）的所有键复制进生成的游戏地图 INI
-                                       ;          （spawnmap.ini）的 `[TargetSection]`，在启动时、地图代码应用之后
-                                       ;          执行。默认：无。
+MissionIniOptions=Spawn:A1:S1,Map:A2:S2 ; 逗号分隔的 `方向:源段:目标段` 映射。每项会将 `[源段]` 中的所有键值对复制
+                                        ;          到 `[目标段]`，键名和值均不变。`Spawn` 写入 spawn.ini，`Map` 写入
+                                        ;          生成的游戏地图 INI（spawnmap.ini）。两种方向可混合配置，数量不限；
+                                        ;          方向名称不区分大小写。源段从 `MPMaps.ini` 查找。格式错误或源段缺失
+                                        ;          会记日志并跳过。默认：无。
 ExtraIniName=MyExtraCode.ini           ; string,  游戏启动时合并进地图 INI 的文件名（位于 `INI/Map Code/`）。
                                        ;          别名：ExtraININame。
 ```
+
+例如，在 `MPMaps.ini` 中：
+
+```ini
+[MAP_NAME]
+MissionIniOptions=Spawn:A1:S1,Map:A2:S2
+
+[A1]
+223=y
+
+[A2]
+114=n
+```
+
+生成的 `spawn.ini` 会包含 `[S1]` 段及 `223=y`；`spawnmap.ini` 会包含 `[S2]` 段及 `114=n`。
+
+映射按配置顺序应用；多个映射写入同一目标段的同一键时，后项覆盖前项。`Spawn` 映射在保存
+`spawn.ini` 前应用。`Map` 映射在游戏模式地图规则和 `GlobalCode.ini` 之后应用。多人游戏随后
+还会应用 `MultiplayerGlobalCode.ini`；难度地图代码和大厅控件也在其后处理，因此这些后续写入
+可能覆盖同名键。
 
 **`ExtraTextureN` 地图预览图标**
 
