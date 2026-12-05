@@ -2623,6 +2623,7 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
             ReplayManager.PrepareRecording(spawnIni, Map.UntranslatedName);
 
+            Map.ApplyMissionIniOptionsToSpawnIni(spawnIni);
             spawnIni.WriteIniFile();
 
             return houseInfos;
@@ -2747,7 +2748,7 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
             MapCodeHelper.ApplyMapCode(mapIni, globalCodeIni);
 
-            Map.ApplyMissionSpawnMapIniOptions(mapIni);
+            Map.ApplyMissionIniOptionsToMapIni(mapIni);
 
             if (isMultiplayer)
             {

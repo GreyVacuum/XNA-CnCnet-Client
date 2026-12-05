@@ -623,6 +623,16 @@ namespace DTAClient.DXGUI.Campaign
                 copyMapsToSpawnmapINI = false;
             }
 
+            List<MissionIniOption> missionIniOptions = new List<MissionIniOption>(0);
+            if (!string.IsNullOrEmpty(mission.MissionIniOptions))
+            {
+                var battleIni = new IniFile(SafePath.CombineFilePath(ProgramConstants.GamePath, "INI/Battle.ini"));
+                missionIniOptions = MissionIniOptionsParser.Parse(battleIni, mission.MissionIniOptions, $"mission {mission.CodeName} in INI/Battle.ini");
+
+                if (scenarioPathFound && missionIniOptions.Any(option => option.Direction == MissionIniOptionDirection.Map))
+                    copyMapsToSpawnmapINI = true;
+            }
+
             Logger.Log("About to write spawn.ini.");
             IniFile spawnIni = new(spawnerSettingsFile.FullName)
             {
@@ -681,23 +691,7 @@ namespace DTAClient.DXGUI.Campaign
 
             spawnIni.AddSection(spawnIniSettings);
             WriteMissionSectionToSpawnIni(spawnIni, mission, copyMapsToSpawnmapINI);
-
-            if (!string.IsNullOrEmpty(mission.MissionSpawnIniOptions))
-            {
-                var battleIni = new IniFile(SafePath.CombineFilePath(ProgramConstants.GamePath, "INI/Battle.ini"));
-                IniSection forcedOptionsSection = battleIni.GetSection(mission.MissionSpawnIniOptions);
-                if (forcedOptionsSection != null)
-                {
-                    IniSection spawnMapIniSection = spawnIni.GetSection(ProgramConstants.SPAWNMAP_INI) ?? new IniSection(ProgramConstants.SPAWNMAP_INI);
-                    foreach (var kvp in forcedOptionsSection.Keys)
-                    {
-                        spawnMapIniSection.AddKey(kvp.Key, kvp.Value);
-                    }
-                    if (spawnIni.SectionExists(ProgramConstants.SPAWNMAP_INI))
-                        spawnIni.RemoveSection(ProgramConstants.SPAWNMAP_INI);
-                    spawnIni.AddSection(spawnMapIniSection);
-                }
-            }
+            MissionIniOptionsParser.Apply(spawnIni, missionIniOptions, MissionIniOptionDirection.Spawn);
 
             foreach (CampaignCheckBox chkBox in CheckBoxes)
                 chkBox.ApplySpawnIniCode(spawnIni);
@@ -726,6 +720,8 @@ namespace DTAClient.DXGUI.Campaign
 
                 foreach (CampaignDropDown dd in DropDowns)
                     dd.ApplyMapCode(mapIni, gameMode: null);
+
+                MissionIniOptionsParser.Apply(mapIni, missionIniOptions, MissionIniOptionDirection.Map);
 
                 mapIni.WriteIniFile(SafePath.CombineFilePath(ProgramConstants.GamePath, "spawnmap.ini"));
             }

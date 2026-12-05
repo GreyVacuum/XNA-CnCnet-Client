@@ -49,7 +49,7 @@ namespace DTAClient.Domain
             PreviewImage = missionSection.GetStringValue("PreviewImage", string.Empty);
             ScenarioMapINI = missionSection.GetStringValue("ScenarioMapINI", string.Empty);
             Supplement = missionSection.GetBooleanValue("Supplement", ClientConfiguration.Instance.CustomMissionSupplementEnableBattle);
-            MissionSpawnIniOptions = missionSection.GetStringValue("MissionSpawnIniOptions", string.Empty);
+            MissionIniOptions = missionSection.GetStringValue(nameof(MissionIniOptions), string.Empty);
         }
 
         public static Mission NewCustomMission(IniSection clientMissionConfigSection, string missionCodeName, string scenario, IniSection? gameMissionConfigSection)
@@ -115,7 +115,7 @@ namespace DTAClient.Domain
 
         public bool Supplement { get; private set; }
 
-        public string MissionSpawnIniOptions { get; private set; }
+        public string MissionIniOptions { get; private set; }
 
         public bool TryGetScenarioFilePath(out string scenarioFilePath)
         {
