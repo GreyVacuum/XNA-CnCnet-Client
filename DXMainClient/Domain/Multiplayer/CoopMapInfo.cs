@@ -1,7 +1,11 @@
 ﻿#nullable enable
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.Json.Serialization;
+
+using ClientCore;
 
 using Rampastring.Tools;
 
@@ -45,8 +49,102 @@ namespace DTAClient.Domain.Multiplayer
                 DisallowedPlayerColorsByStart[i] = DisallowedPlayerColors.Union(startSpecificColors).Distinct().ToList();
             }
 
-            EnemyHouses = CoopHouseInfo.GetGenericHouseInfoList(section, "EnemyHouse");
-            AllyHouses = CoopHouseInfo.GetGenericHouseInfoList(section, "AllyHouse");
+            EnemyHouses = GetHouseInfoList(section, "EnemyHouse");
+            AllyHouses = GetHouseInfoList(section, "AllyHouse");
+        }
+
+        private static List<CoopHouseInfo> GetHouseInfoList(IniSection section, string houseKeyPrefix)
+        {
+            var houses = new List<CoopHouseInfo>();
+            bool allEnabled = section.GetBooleanValue($"Enable{houseKeyPrefix}Expands", false);
+
+            for (int i = 0; i < START_LOCATION_COUNT; i++)
+            {
+                string enableKey = $"Enable{houseKeyPrefix}Expand{i}";
+                bool enabled = section.KeyExists(enableKey)
+                    ? section.GetBooleanValue(enableKey, false)
+                    : allEnabled;
+
+                string houseKey = $"{houseKeyPrefix}{i}";
+                if (enabled)
+                {
+                    List<int> sideRandoms = ParseRandomList(section, houseKey + ".SideRandoms");
+                    List<int> colorRandoms = ParseRandomList(section, houseKey + ".ColorRandoms");
+                    string startingLocationValue = section.GetStringValue(houseKey + ".StartingLocation", string.Empty);
+
+                    if (sideRandoms.Count == 0 || colorRandoms.Count == 0 ||
+                        !int.TryParse(startingLocationValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out int startingLocation))
+                    {
+                        Logger.Log($"Invalid expanded co-op house configuration for {houseKey}; expected non-empty SideRandoms, ColorRandoms, and an integer StartingLocation.");
+                        continue;
+                    }
+
+                    houses.Add(new CoopHouseInfo(sideRandoms, colorRandoms, startingLocation));
+                    continue;
+                }
+
+                string legacyHouseValue = section.GetStringValue(houseKey, string.Empty);
+                if (string.IsNullOrWhiteSpace(legacyHouseValue))
+                    continue;
+
+                if (!TryParseLegacyHouseInfo(legacyHouseValue, out CoopHouseInfo legacyHouse))
+                {
+                    Logger.Log($"Invalid legacy co-op house configuration for {houseKey}; expected side,color,startingLocation.");
+                    continue;
+                }
+
+                houses.Add(legacyHouse);
+            }
+
+            for (int i = START_LOCATION_COUNT; ; i++)
+            {
+                string houseKey = $"{houseKeyPrefix}{i}";
+                string legacyHouseValue = section.GetStringValue(houseKey, string.Empty);
+                if (string.IsNullOrWhiteSpace(legacyHouseValue))
+                    break;
+
+                if (!TryParseLegacyHouseInfo(legacyHouseValue, out CoopHouseInfo legacyHouse))
+                {
+                    Logger.Log($"Invalid legacy co-op house configuration for {houseKey}; expected side,color,startingLocation.");
+                    continue;
+                }
+
+                houses.Add(legacyHouse);
+            }
+
+            return houses;
+        }
+
+        private static bool TryParseLegacyHouseInfo(string value, out CoopHouseInfo houseInfo)
+        {
+            string[] parts = value.Split(',', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length != 3 ||
+                !int.TryParse(parts[0].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int side) ||
+                !int.TryParse(parts[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int color) ||
+                !int.TryParse(parts[2].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int startingLocation))
+            {
+                houseInfo = default;
+                return false;
+            }
+
+            houseInfo = new CoopHouseInfo(side, color, startingLocation);
+            return true;
+        }
+
+        private static List<int> ParseRandomList(IniSection section, string key)
+        {
+            var values = new List<int>();
+            string value = section.GetStringValue(key, string.Empty);
+
+            foreach (string part in value.Split(',', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (int.TryParse(part.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int index) && index >= 0)
+                    values.Add(index);
+                else
+                    Logger.Log($"Invalid non-negative integer in co-op house random list {key}: \"{part}\"");
+            }
+
+            return values;
         }
 
     }
