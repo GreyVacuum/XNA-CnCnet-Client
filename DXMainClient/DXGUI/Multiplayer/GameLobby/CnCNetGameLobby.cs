@@ -1448,7 +1448,7 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
             if (color < 0 || color > MPColors.Count)
                 return;
 
-            if (!IsSideIdAllowedForPlayer(side, start, true))
+            if (!IsSideIdAllowedForPlayer(pInfo, side, start, true))
                 return;
 
             if (!IsColorIdAllowedForPlayer(color, start))

@@ -1991,13 +1991,13 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
                 if (GameModeMap != null && GameModeMap.CoopInfo != null)
                 {
-                    // Disallow spectator
+                    bool allowSpectator = forHumanPlayers && GameModeMap.IsCoop && GameModeMap.AllowCoopSpectators;
 
-                    if (pInfo.SideId == GetSpectatorSideIndex())
+                    if (!allowSpectator && pInfo.SideId == GetSpectatorSideIndex())
                         pInfo.SideId = defaultSide;
 
                     if (dd.Items.Count > GetSpectatorSideIndex())
-                        dd.Items[SideCount + RandomSelectorCount].Selectable = false;
+                        dd.Items[GetSpectatorSideIndex()].Selectable = allowSpectator;
                 }
                 else
                 {
@@ -2236,13 +2236,25 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
         /// <param name="startingLocation">The 1-based starting location.</param>
         /// <param name="forHumanPlayers">Whether to use human or AI disallowed sides.</param>
         /// <returns>True if allowed, otherwise false.</returns>
-        protected bool IsSideIdAllowedForPlayer(int sideId, int startingLocation, bool forHumanPlayers)
+        protected bool IsSideIdAllowedForPlayer(PlayerInfo player, int sideId, int startingLocation, bool forHumanPlayers)
         {
-            if (sideId == 0 || sideId == SideCount + RandomSelectorCount)
-                return true;
-
             if (sideId < 0 || sideId > SideCount + RandomSelectorCount)
                 return false;
+
+            bool isSpectator = sideId == GetSpectatorSideIndex();
+            bool canSpectateCoop = forHumanPlayers && GameModeMap?.IsCoop == true && GameModeMap.AllowCoopSpectators;
+
+            if (GameModeMap?.RequireStartingLocationForSideSelection == true &&
+                !(GameModeMap.ForceRandomStartLocations || GetPlayerExtraOptions().IsForceRandomStarts) &&
+                startingLocation == 0 && sideId != player.SideId &&
+                !(canSpectateCoop && (IsPlayerSpectator(player) || (isSpectator && player.StartingLocation > 0))))
+                return false;
+
+            if (sideId == 0)
+                return true;
+
+            if (isSpectator)
+                return GameModeMap?.IsCoop != true || canSpectateCoop;
 
             bool[] disallowedSides = GetDisallowedSidesForPlayer(startingLocation, forHumanPlayers);
 
@@ -3152,6 +3164,8 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
             bool allowOptionsChange = AllowPlayerOptionsChange();
             var playerExtraOptions = GetPlayerExtraOptions();
+            bool requireStartingLocationForSideSelection = GameModeMap?.RequireStartingLocationForSideSelection == true &&
+                !(GameModeMap.ForceRandomStartLocations || playerExtraOptions.IsForceRandomStarts);
 
             if (Players.Count > MAX_PLAYER_COUNT)
                 throw new Exception($"Player count exceeds maximum of {MAX_PLAYER_COUNT}. How could this happen?");
@@ -3172,9 +3186,11 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                 ddPlayerName.AllowDropDown = false;
 
                 bool allowPlayerOptionsChange = allowOptionsChange || pInfo.Name == ProgramConstants.PLAYERNAME;
+                bool canChooseSide = !requireStartingLocationForSideSelection || pInfo.StartingLocation > 0 ||
+                    (GameModeMap?.IsCoop == true && GameModeMap.AllowCoopSpectators && IsPlayerSpectator(pInfo));
 
                 ddPlayerSides[pId].SelectedIndex = pInfo.SideId;
-                ddPlayerSides[pId].AllowDropDown = !playerExtraOptions.IsForceRandomSides && allowPlayerOptionsChange;
+                ddPlayerSides[pId].AllowDropDown = !playerExtraOptions.IsForceRandomSides && allowPlayerOptionsChange && canChooseSide;
 
                 ddPlayerColors[pId].SelectedIndex = pInfo.ColorId;
                 ddPlayerColors[pId].AllowDropDown = !playerExtraOptions.IsForceRandomColors && allowPlayerOptionsChange;
@@ -3195,6 +3211,7 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                 PlayerInfo aiInfo = AIPlayers[aiId];
 
                 int index = Players.Count + aiId;
+                bool canChooseSide = !requireStartingLocationForSideSelection || aiInfo.StartingLocation > 0;
 
                 aiInfo.Index = index;
 
@@ -3207,7 +3224,7 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                 ddPlayerName.AllowDropDown = allowOptionsChange;
 
                 ddPlayerSides[index].SelectedIndex = aiInfo.SideId;
-                ddPlayerSides[index].AllowDropDown = !playerExtraOptions.IsForceRandomSides && allowOptionsChange;
+                ddPlayerSides[index].AllowDropDown = !playerExtraOptions.IsForceRandomSides && allowOptionsChange && canChooseSide;
 
                 ddPlayerColors[index].SelectedIndex = aiInfo.ColorId;
                 ddPlayerColors[index].AllowDropDown = !playerExtraOptions.IsForceRandomColors && allowOptionsChange;

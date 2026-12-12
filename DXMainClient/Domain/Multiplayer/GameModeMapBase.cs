@@ -88,6 +88,18 @@ namespace DTAClient.Domain.Multiplayer
         public bool? ForceRandomStartLocations { get; private set; }
 
         /// <summary>
+        /// Whether a player must select a starting location before changing sides.
+        /// </summary>
+        [JsonInclude]
+        public bool? RequireStartingLocationForSideSelection { get; private set; }
+
+        /// <summary>
+        /// Whether human players may spectate co-op matches.
+        /// </summary>
+        [JsonInclude]
+        public bool? AllowCoopSpectators { get; private set; }
+
+        /// <summary>
         /// If set, players are forced to different teams on this map.
         /// </summary>
         [JsonInclude]
@@ -137,6 +149,12 @@ namespace DTAClient.Domain.Multiplayer
 
             // ForceRandomStartLocations
             ForceRandomStartLocations = section.GetBooleanValueOrNull("ForceRandomStartLocations");
+
+            // RequireStartingLocationForSideSelection
+            RequireStartingLocationForSideSelection = section.GetBooleanValueOrNull("RequireStartingLocationForSideSelection");
+
+            // AllowCoopSpectators
+            AllowCoopSpectators = section.GetBooleanValueOrNull("AllowCoopSpectators");
 
             // ForceNoTeams
             ForceNoTeams = section.GetBooleanValueOrNull("ForceNoTeams");

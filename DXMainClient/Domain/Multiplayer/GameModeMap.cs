@@ -70,6 +70,12 @@ namespace DTAClient.Domain.Multiplayer
         public bool ForceRandomStartLocations =>
             Map.ForceRandomStartLocations ?? GameMode.ForceRandomStartLocations ?? false;
 
+        public bool RequireStartingLocationForSideSelection =>
+            Map.RequireStartingLocationForSideSelection ?? GameMode.RequireStartingLocationForSideSelection ?? false;
+
+        public bool AllowCoopSpectators =>
+            Map.AllowCoopSpectators ?? GameMode.AllowCoopSpectators ?? false;
+
         public bool HumanPlayersOnly =>
             Map.HumanPlayersOnly ?? GameMode.HumanPlayersOnly ?? false;
 
