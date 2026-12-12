@@ -2258,6 +2258,8 @@ ClientMultiplayerOnly=                ; boolean,  whether the map cannot be play
 MultiplayerOnly=                      ; boolean,  whether maps in this mode cannot be played in Skirmish (game modes).
 HumanPlayersOnly=                     ; boolean,  whether AI players are forbidden.
 ForceRandomStartLocations=            ; boolean,  force random starting positions.
+RequireStartingLocationForSideSelection= ; boolean, require a player to select a start before changing sides. Default: false.
+AllowCoopSpectators=                  ; boolean, allow human spectators in co-op. Default: false.
 ForceNoTeams=                         ; boolean,  force no team assignments.
 CoopDifficultyLevel=                  ; integer,  co-op difficulty override (map value takes priority over the
                                       ;          game mode value; only used for AI difficulty when the
@@ -2274,6 +2276,8 @@ IsCoopMission=                        ; boolean,  marks the mode as co-op.
 MultiplayerOnly=                      ; boolean,  whether maps in this mode cannot be played in Skirmish.
 HumanPlayersOnly=                     ; boolean,  whether AI players are forbidden.
 ForceRandomStartLocations=            ; boolean,  force random starting positions.
+RequireStartingLocationForSideSelection= ; boolean, require a player to select a start before changing sides. Default: false.
+AllowCoopSpectators=                  ; boolean, allow human spectators in co-op. Default: false.
 ForceNoTeams=                         ; boolean,  force no team assignments.
 CoopDifficultyLevel=                  ; integer,  co-op difficulty override (used for AI difficulty when the
                                       ;          difficulty dropdown is disabled).
