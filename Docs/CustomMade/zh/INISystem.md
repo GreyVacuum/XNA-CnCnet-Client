@@ -2297,6 +2297,8 @@ ClientMultiplayerOnly=                ; boolean,  地图是否不能在遭遇战
 MultiplayerOnly=                      ; boolean,  该模式的地图是否不能在遭遇战中使用（游戏模式）。
 HumanPlayersOnly=                     ; boolean,  是否禁止 AI 玩家。
 ForceRandomStartLocations=            ; boolean,  强制随机起始位置。
+RequireStartingLocationForSideSelection= ; boolean, 玩家必须先选择起始位置才能更改阵营。默认：false。
+AllowCoopSpectators=                  ; boolean, 允许真人玩家在合作任务中作为观察者。默认：false。
 ForceNoTeams=                         ; boolean,  强制不分队。
 CoopDifficultyLevel=                  ; integer,  联合作战难度覆盖（地图值优先于游戏模式值；
                                       ;          仅在未启用难度下拉框时用于 AI 难度）。0 = 困难、1 = 中等、2 = 简单。
@@ -2312,6 +2314,8 @@ IsCoopMission=                        ; boolean,  将模式标记为联合作战
 MultiplayerOnly=                      ; boolean,  该模式的地图是否不能在遭遇战中使用。
 HumanPlayersOnly=                     ; boolean,  是否禁止 AI 玩家。
 ForceRandomStartLocations=            ; boolean,  强制随机起始位置。
+RequireStartingLocationForSideSelection= ; boolean, 玩家必须先选择起始位置才能更改阵营。默认：false。
+AllowCoopSpectators=                  ; boolean, 允许真人玩家在合作任务中作为观察者。默认：false。
 ForceNoTeams=                         ; boolean,  强制不分队。
 CoopDifficultyLevel=                  ; integer,  联合作战难度覆盖（未启用难度下拉框时用于 AI 难度）。
 UseDifficultyDropDown=                ; boolean,  在大厅显示联合作战难度下拉框（Easy/Medium/Hard），
@@ -2425,16 +2429,16 @@ MissionIniOptions=Spawn:A1:S1,Map:A2:S2
 
 #### 合作任务地图属性
 
-对于合作任务地图（`IsCoopMission=Yes`），地图段还支持敌/友军房子定义，以及与游戏模式相同的禁用阵营/颜色列表：
+对于合作任务地图（`IsCoopMission=Yes`），地图段还支持敌/友军所属方定义，以及与游戏模式相同的禁用阵营/颜色列表：
 
 ```ini
 [MAP_NAME]
 EnemyHouseN=side,color,startingLocation   ; 旧格式，固定的游戏内部阵营索引、游戏内颜色 ID 和起始位置路径点，槽位 `N`。
                                          ;          对应槽位未启用扩展时使用。
 AllyHouseN=side,color,startingLocation    ; 友军槽位的旧格式，字段含义与 `EnemyHouseN` 相同。
-EnableEnemyHouseExpands=false            ; boolean, 开启槽位 0–7 的扩展敌军房子定义。默认：false。
+EnableEnemyHouseExpands=false            ; boolean, 开启槽位 0–7 的扩展敌军所属方定义。默认：false。
 EnableEnemyHouseExpandN=                ; boolean, 敌军槽位 `N` 的单项开关；存在时优先于总开关，`N` 为 0–7。
-EnableAllyHouseExpands=false             ; boolean, 开启槽位 0–7 的扩展友军房子定义。默认：false。
+EnableAllyHouseExpands=false             ; boolean, 开启槽位 0–7 的扩展友军所属方定义。默认：false。
 EnableAllyHouseExpandN=                 ; boolean, 友军槽位 `N` 的单项开关；存在时优先于总开关，`N` 为 0–7。
 EnemyHouseN.SideRandoms=                 ; 逗号分隔的游戏内部阵营索引；槽位 `N` 将从列表中随机选择。
 EnemyHouseN.ColorRandoms=                ; 逗号分隔的游戏内部颜色 ID；槽位 `N` 将从列表中随机选择。
@@ -2454,7 +2458,7 @@ DisallowedPlayerColors.StartN=           ; 逗号分隔的整数，按起始位�
 `EnableAllyHouseExpandN`，其值优先于相应总开关：设为 `no` 可关闭单个槽位并回退使用该槽位的旧值；总开关关闭时
 设为 `yes` 可单独启用槽位扩展。扩展启用时，该槽位的旧三值将被忽略。每个启用扩展的槽位都必须提供非空的
 `SideRandoms`、`ColorRandoms` 列表及整数 `StartingLocation`。客户端使用本局共享随机种子分别从两个列表中选取
-阵营和颜色。阵营值为游戏国家/房屋索引；颜色值为游戏内颜色 ID（`GameOptions.ini` `[MPColors]` 每项的第四个字段）。
+阵营和颜色。阵营值为游戏国家/所属方索引；颜色值为游戏内颜色 ID（`GameOptions.ini` `[MPColors]` 每项的第四个字段）。
 
 例如，下面的配置启用所有敌军槽位，但槽位 2 回退使用旧格式；友军总开关关闭时，单独启用友军槽位 0：
 
