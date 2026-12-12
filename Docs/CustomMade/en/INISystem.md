@@ -2311,11 +2311,26 @@ CoopDifficultyINIPaths=INI/Map Code/Coop Difficulty Easy.ini,INI/Map Code/Coop D
 Behavior:
 
 - The lobby window's control tree must contain a `XNAClientDropDown` named `ddDifficulty` (at any nesting level, normally defined in `GameLobbyBase.ini` or the INI of a window derived from it); `lblDifficulty` (`XNALabel`) is optional. The client always fills the dropdown with the localized Easy/Medium/Hard items and clears any items defined in the INI, so do not define custom items.
-- The selected index maps to `CoopDifficultyINIPaths` in order: item 0 -> first path, item 1 -> second, and so on. At game launch this INI is merged into spawnmap.ini as a map code (after `MapCodeIniName`, `GlobalCode.ini` and `MultiplayerGlobalCode.ini`, and before the map codes of lobby checkboxes/dropdowns).
-- When `CoopDifficultyINIPaths` is empty, the three default files are used. The list must contain at least as many entries as the dropdown has items; out-of-range indices are logged and the difficulty INI is skipped.
-- AI difficulty: dropdown items 1/2/3 (Easy/Medium/Hard) correspond to `HouseHandicaps` values 2/1/0 written to spawn.ini (0 = strongest). When `UseDifficultyDropDown` is not enabled, `CoopDifficultyLevel` is used instead (map value > game mode value, default 0).
+- The selected index maps to `CoopDifficultyINIPaths` in order: Easy (index 0) -> first path, Medium (index 1) -> second, Hard (index 2) -> third. When generating multiplayer `spawnmap.ini`, the difficulty INI is applied after the map and its extra INI, game-mode map codes, `GlobalCode.ini`, `MissionIniOptions` and `MultiplayerGlobalCode.ini`, and before lobby checkbox/dropdown map codes. Single-player skirmish does not apply `MultiplayerGlobalCode.ini`.
+- When `CoopDifficultyINIPaths` is empty, the three default paths (relative to the game directory) are used. The list should contain at least three entries; an out-of-range index is logged and the client does not fill in a path automatically. If a path points to a missing file, the INI loads empty and contributes no map-code changes.
+- AI handicap and difficulty map code are separate: Easy/Medium/Hard make the client write `2/1/0` to spawn.ini `[HouseHandicaps]` (`0` = strongest); the difficulty INI itself does not set this value. When `UseDifficultyDropDown` is disabled, AI handicap instead uses `CoopDifficultyLevel` (map value > game mode value, default 0).
 - The selected difficulty is written to `spawnSG.ini` `[Settings] CoopDifficultyLevel` so the game loading lobby can show the difficulty next to the map name.
 - Skirmish remembers the last choice through `SkirmishSettings.ini` `[Settings] Difficulty`; in multiplayer the choice is kept only for the current lobby session.
+
+##### What to put in the difficulty INI files
+
+These paths point to **ordinary map-code INIs**, not a special difficulty format with fixed fields. The client does not parse a key such as `Difficulty=Easy`; it applies the selected file as map code to the current map and writes the result to `spawnmap.ini`. Use sections and keys supported by the game/mod's map format, and include only the changes for that difficulty. For duplicate section/key pairs, the later difficulty INI value wins; keys omitted from the file retain their previous values. For example, ordinary map code can override a value in `[General]`:
+
+```ini
+[General]
+BaseUnit=MHQ
+```
+
+This key/value also appears in `DXMainClient/Resources/INI/Map Code/Survivor.ini`; it demonstrates ordinary map-code syntax and is not a difficulty-balance recommendation. To change map objects, use `[ReplaceMapAircraft]`, `[ReplaceMapInfantry]`, `[ReplaceMapUnits]`, `[ReplaceMapStructures]` or `[ReplaceMapTerrain]`: the key is the old type ID in the map and the value is its replacement type ID; an empty value removes matching objects. The client processes these sections before merging the rest of the file.
+
+For gameplay changes through map triggers, see the campaign map-code example `DXMainClient/Resources/INI/Map Code/Difficulty Easy.ini`, which defines a start trigger using `[Events]`, `[Actions]`, `[Triggers]` and `[Tags]`. That file is a campaign difficulty example and is not automatically used by the co-op dropdown; co-op AI handicap is still written separately to spawn.ini. Also, `[GameModeIncludes]` is not processed when applying the selected difficulty INI; that section is handled only by the map-code loading overload that receives a game mode.
+
+The current repository contains the campaign difficulty examples above, but not the contents of `Coop Difficulty Easy.ini`, `Coop Difficulty Medium.ini` or `Coop Difficulty Hard.ini`. Those are only the default paths used when the setting is empty. To apply difficulty-specific map code, provide the files at the corresponding paths under the game directory or configure your own paths in `ClientDefinitions.ini`.
 
 #### Map Properties
 

@@ -2347,11 +2347,26 @@ CoopDifficultyINIPaths=INI/Map Code/Coop Difficulty Easy.ini,INI/Map Code/Coop D
 行为：
 
 - 大厅窗口的控件树中需要存在名为 `ddDifficulty` 的 `XNAClientDropDown`（可在任意嵌套层级，通常定义在 `GameLobbyBase.ini` 或其派生窗口的 INI 中）；`lblDifficulty`（`XNALabel`）可选。下拉项由客户端固定填充为本地化的 Easy/Medium/Hard，INI 中定义的项会被清空，因此不要自定义项目。
-- 选中的索引按顺序对应 `CoopDifficultyINIPaths`：第 0 项 → 第一个路径，第 1 项 → 第二个，依此类推。开局时该 INI 以地图代码方式合并进 spawnmap.ini（在 `MapCodeIniName`、`GlobalCode.ini`、`MultiplayerGlobalCode.ini` 之后，大厅复选框/下拉框的地图代码之前）。
-- `CoopDifficultyINIPaths` 留空时使用默认的三个文件；条目数必须至少与下拉项数量一致，越界时记录日志并跳过难度 INI。
-- AI 难度：下拉项 1/2/3（Easy/Medium/Hard）分别对应写入 spawn.ini `[HouseHandicaps]` 的 2/1/0（0 = 最强）。未启用 `UseDifficultyDropDown` 时使用 `CoopDifficultyLevel`（地图值 > 游戏模式值，默认 0）。
+- 选中的索引按顺序对应 `CoopDifficultyINIPaths`：Easy（索引 0）→ 第一个路径，Medium（索引 1）→ 第二个，Hard（索引 2）→ 第三个。生成多人 `spawnmap.ini` 时，难度 INI 在地图自身/额外 INI、游戏模式地图代码、`GlobalCode.ini`、`MissionIniOptions` 和 `MultiplayerGlobalCode.ini` 之后应用，在大厅复选框/下拉框的地图代码之前应用；单人遭遇战不会应用 `MultiplayerGlobalCode.ini`。
+- `CoopDifficultyINIPaths` 留空时使用默认的三个路径（相对于游戏目录）。列表应至少有三个条目；索引越界时会记录缺少路径的日志，客户端不会自动补齐路径。路径对应的文件不存在时，INI 读取结果为空，因此该文件不会提供地图代码改动。
+- AI handicap 与难度地图代码是两件独立的事：Easy/Medium/Hard 分别令客户端把 `2/1/0` 写入 spawn.ini 的 `[HouseHandicaps]`（`0` = 最强）；难度 INI 本身不会设置这个值。未启用 `UseDifficultyDropDown` 时，AI handicap 使用 `CoopDifficultyLevel`（地图值 > 游戏模式值，默认 0）。
 - 已选难度会写入 `spawnSG.ini` 的 `[Settings] CoopDifficultyLevel`，用于游戏加载大厅在地图名后显示难度。
 - 遭遇战会通过 `SkirmishSettings.ini` 的 `[Settings] Difficulty` 记住上次选择；多人游戏中该选择只保留在当前大厅会话内。
+
+##### 难度 INI 文件写什么
+
+这些路径指向**普通地图代码 INI**，不是一种带固定字段的专用难度格式。客户端不会解析 `Difficulty=Easy` 之类的键；它会把所选文件作为地图代码并入当前地图，再输出为 `spawnmap.ini`。文件应使用游戏/模组地图格式支持的段和键，只需写该难度想改变的内容。同名段中的同名键由后应用的难度 INI 覆盖，文件没有提到的键仍保留原值。例如，普通地图代码可以这样覆盖 `[General]` 中的值：
+
+```ini
+[General]
+BaseUnit=MHQ
+```
+
+上例的键值也出现在 `DXMainClient/Resources/INI/Map Code/Survivor.ini` 中，仅用于展示普通地图代码写法，不代表具体的难度平衡建议。若要调整地图里的单位，可使用 `[ReplaceMapAircraft]`、`[ReplaceMapInfantry]`、`[ReplaceMapUnits]`、`[ReplaceMapStructures]` 或 `[ReplaceMapTerrain]`：键为地图对象的旧类型 ID，值为替换后的类型 ID；值留空会删除匹配对象。客户端会先处理这些段，再合并其余内容。
+
+需要通过地图触发器改变玩法时，可参考仓库中的战役地图代码 `DXMainClient/Resources/INI/Map Code/Difficulty Easy.ini`：它用 `[Events]`、`[Actions]`、`[Triggers]` 和 `[Tags]` 定义开局触发器。该文件是战役难度示例，并不会由联合作战下拉框自动使用；联合作战 AI handicap 仍由客户端单独写入 spawn.ini。另请注意，`[GameModeIncludes]` 不会在应用所选难度 INI 时解析；该段只由带游戏模式参数的地图代码加载路径处理。
+
+当前仓库提供了上述战役难度示例，但没有提供 `Coop Difficulty Easy.ini`、`Coop Difficulty Medium.ini` 或 `Coop Difficulty Hard.ini` 的具体内容。它们只是空配置时使用的默认路径；要让难度地图代码生效，需要在游戏目录的对应路径提供文件，或在 `ClientDefinitions.ini` 中改为自己的路径。
 
 #### 地图属性
 
