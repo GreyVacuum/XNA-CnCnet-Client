@@ -565,6 +565,8 @@ _(inherits [XNAPanel](#xnapanel))_
 [SOMEMULTICOLUMNLISTBOX]         ; XNAMultiColumnListBox
 FontIndex=0                      ; integer,        index of the font loaded from the font list.
 LineHeight=                      ; integer,        height of a single item line in pixels (minimum 1).
+HeaderHeight=                    ; integer,        height of every column header in pixels, with the header text centered.
+                                 ;                 Defaults to the height of the tallest header.
 DrawSelectionUnderScrollbar=yes  ; boolean,        draws the selected-item highlight of the last column under the scroll bar area.
 ColumnWidthN=                    ; integer,        width of the column with index `N` in pixels (N starts from 0).
 ColumnX=                         ; HeaderText:Width, defines a column; `X` is any text. The value is `HeaderText` + `:` + width,
@@ -656,6 +658,8 @@ _(inherits [XNAButton](#xnabutton))_
 [SOMECLIENTTOGGLEBUTTON] ; XNAClientToggleButton
 CheckedTexture=          ; string, texture shown when the toggle button is checked.
 UncheckedTexture=        ; string, texture shown when the toggle button is unchecked.
+CheckedHoverTexture=     ; string, optional, hover texture when checked.
+UncheckedHoverTexture=   ; string, optional, hover texture when unchecked.
 ToolTip=                 ; text,   tooltip text.
 ```
 

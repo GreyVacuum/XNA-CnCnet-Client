@@ -640,10 +640,13 @@ CnCNet 房间列表大厅。
 
 大厅地图预览框。
 
-- 源码：`DXMainClient\DXGUI\Multiplayer\GameLobby\MapPreviewBox.cs`　基类：`XNAPanel, ICompositeControl`　INI：`MapPreviewBox.ini`　控件：1 个
+- 源码：`DXMainClient\DXGUI\Multiplayer\GameLobby\MapPreviewBox.cs`　基类：`XNAPanel, ICompositeControl`　INI：`MapPreviewBox.ini`　控件：4 个
 
 | 控件名 | 用途 / 说明 | 类型 | 创建方式 |
 |---|---|---|---|
+| `CoopBriefingBox` | 联合作战简报框（INI 名 `MapPreviewBox_CoopBriefingBox`） | `CoopBriefingBox` | 代码 |
+| `btnToggleFavoriteMap` | 收藏地图切换按钮（INI 名 `MapPreviewBox_btnToggleFavoriteMap`） | `XNAClientToggleButton` | 代码 |
+| `btnToggleExtraTextures` | 额外图标切换按钮（INI 名 `MapPreviewBox_btnToggleExtraTextures`） | `XNAClientToggleButton` | 代码 |
 | `mainContextMenu` | 主右键菜单 | `XNAContextMenu` | 代码 |
 
 ### MapSharingConfirmationPanel
@@ -659,11 +662,12 @@ CnCNet 房间列表大厅。
 
 多人大厅的聊天、锁定与自动准备控件。
 
-- 源码：`DXMainClient\DXGUI\Multiplayer\GameLobby\MultiplayerGameLobby.cs`　基类：`GameLobbyBase, ISwitchable`　INI：`MultiplayerGameLobby.ini`　控件：9 个
+- 源码：`DXMainClient\DXGUI\Multiplayer\GameLobby\MultiplayerGameLobby.cs`　基类：`GameLobbyBase, ISwitchable`　INI：`MultiplayerGameLobby.ini`　控件：10 个
 
 | 控件名 | 用途 / 说明 | 类型 | 创建方式 |
 |---|---|---|---|
 | `btnLockGame` | 锁定房间 | `XNAClientButton` | 源码读取 |
+| `chkAutoLaunch` | 自动启动（仅房主） | `XNAClientCheckBox` | 源码读取 |
 | `chkAutoReady` | 自动准备 | `XNAClientCheckBox` | 源码读取 |
 | `lbChatMessages` | 聊天记录 | `ChatListBox` | 源码读取 |
 | `lbChatMessages_Host` | 聊天记录_列表框 | `ChatListBox` | 代码 |
