@@ -1726,6 +1726,18 @@ ReturnToMainMenuOnMissionLaunch=true ; boolean, returns to the main menu when la
 CampaignTagSelectorEnabled=false     ; boolean, enables the campaign tag selector window.
 CampaignGameSpeedControlEnable=false ; boolean, enables the game speed slider (1-7) in the campaign selector.
 UseNetPlayerSameNameRecognition=true ; boolean, enables same-name recognition for net players.
+UseIndependentPlayerPanelINIs=false  ; boolean, makes PlayerNameOptionsPanel / PlayerAIQuickOptionsPanel /
+                                     ;          PlayerExtraOptionsPanel read their own INI files
+                                     ;          (`PlayerNameOptionsPanel.ini` and so on) as their base
+                                     ;          configuration. Default `false` (the files are not read).
+                                     ;          Regardless of this setting, `GameLobbyBase.ini` can still
+                                     ;          configure the panels: the panel section uses the panel name
+                                     ;          (e.g. `[PlayerAIQuickOptionsPanel]`), and child control
+                                     ;          sections are prefixed with the panel name (e.g.
+                                     ;          `[PlayerNameOptionsPanel_btnClose]`,
+                                     ;          `[PlayerAIQuickOptionsPanel_lblAIDifficulty]`) to avoid
+                                     ;          colliding with lobby controls; lobby INI values override
+                                     ;          same-named values from the panel's own file.
 CustomMissionPath=Maps/CustomMissions ; string, folder containing fan-made maps.
 CustomMissionSupplementEnable=true   ; boolean, master switch for copying custom mission supplement files.
 CustomMissionSupplementEnable.Battle=true ; boolean, switch for Battle.ini missions. Defaults to CustomMissionSupplementEnable.

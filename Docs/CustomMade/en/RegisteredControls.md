@@ -111,9 +111,9 @@ These types are also registered as singletons in the dependency injection contai
 | `MainMenu` | `XNAWindow` | `DXMainClient/DXGUI/Generic/MainMenu.cs` | Main menu window | [MainMenu](INISystem.md#mainmenu) |
 | `MapPreviewBox` | `XNAPanel` | `DXMainClient/DXGUI/Multiplayer/GameLobby/MapPreviewBox.cs` | Game lobby map preview | [MapPreviewBox](INISystem.md#mappreviewbox) |
 | `GameLaunchButton` | `XNAClientButton` | `DXMainClient/DXGUI/Multiplayer/GameLobby/GameLaunchButton.cs` | Lobby "Launch Game" button | - |
-| `PlayerExtraOptionsPanel` | `XNAPanel` | `DXMainClient/DXGUI/Multiplayer/PlayerExtraOptionsPanel.cs` | Player extra options (forced random side/team/start mapping and more) | [GameOptions.ini](INISystem.md#gameoptionsini) |
-| `PlayerAIQuickOptionsPanel` | `XNAPanel` | `DXMainClient/DXGUI/Multiplayer/PlayerAIQuickOptionsPanel.cs` | Player AI quick options (side, difficulty, color) | [GameOptions.ini](INISystem.md#gameoptionsini) |
-| `PlayerNameOptionsPanel` | `XNAPanel` | `DXMainClient/DXGUI/Multiplayer/PlayerNameOptionsPanel.cs` | Player name options panel | [GameOptions.ini](INISystem.md#gameoptionsini) |
+| `PlayerExtraOptionsPanel` | `INItializableWindow` | `DXMainClient/DXGUI/Multiplayer/PlayerExtraOptionsPanel.cs` | Player extra options (forced random side/team/start mapping and more) | [GameOptions.ini](INISystem.md#gameoptionsini) |
+| `PlayerAIQuickOptionsPanel` | `INItializableWindow` | `DXMainClient/DXGUI/Multiplayer/PlayerAIQuickOptionsPanel.cs` | Player AI quick options (side, difficulty, color) | [GameOptions.ini](INISystem.md#gameoptionsini) |
+| `PlayerNameOptionsPanel` | `INItializableWindow` | `DXMainClient/DXGUI/Multiplayer/PlayerNameOptionsPanel.cs` | Player name options panel | [GameOptions.ini](INISystem.md#gameoptionsini) |
 | `CampaignTagSelector` | `INItializableWindow` | `DXMainClient/DXGUI/Campaign/CampaignTagSelector.cs` | Campaign tag selector window | [CampaignSelector](INISystem.md#campaignselector) |
 | `GameLoadingWindow` | `XNAWindow` | `DXMainClient/DXGUI/Generic/GameLoadingWindow.cs` | Load game / replays window | - |
 | `StatisticsWindow` | `XNAWindow` | `DXMainClient/DXGUI/Generic/StatisticsWindow.cs` | Match statistics window | - |
