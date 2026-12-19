@@ -1709,7 +1709,9 @@ ShortSupportURL=                     ; string,  short support URL.
 ChangelogURL=                        ; string,  change log URL.
 CreditsURL=                          ; string,  credits URL.
 ManualDownloadURL=                   ; string,  manual download URL.
-ShowDevelopmentBuildWarnings=true    ; boolean, shows warnings for development builds.
+ShowDevelopmentBuildWarnings=false   ; boolean, shows development build warnings (the "Development Build"
+                                     ;          title suffix, the lobby warning and the development version line).
+                                     ;          Default `false`.
 ShowGameIconInGameList=true          ; boolean, shows the game icon in the game listing.
 SaveSkirmishGameOptions=false        ; boolean, saves previously used skirmish game options across sessions.
 SaveCampaignGameOptions=false        ; boolean, saves previously used campaign game options across sessions.

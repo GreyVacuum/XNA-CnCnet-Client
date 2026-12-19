@@ -1760,7 +1760,8 @@ ShortSupportURL=                     ; string,  短支持页面 URL。
 ChangelogURL=                        ; string,  更新日志 URL。
 CreditsURL=                          ; string,  制作人员 URL。
 ManualDownloadURL=                   ; string,  手册下载 URL。
-ShowDevelopmentBuildWarnings=true    ; boolean, 显示开发版构建警告。
+ShowDevelopmentBuildWarnings=false   ; boolean, 显示开发版构建警告（标题的“开发版本”后缀、大厅红字与
+                                     ;          开发版版本行）。默认 `false`。
 ShowGameIconInGameList=true          ; boolean, 在游戏列表中显示游戏图标。
 SaveSkirmishGameOptions=false        ; boolean, 跨会话保存上次使用的遭遇战游戏选项。
 SaveCampaignGameOptions=false        ; boolean, 跨会话保存上次使用的战役游戏选项。
