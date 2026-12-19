@@ -23,6 +23,11 @@
 - 将 [negotiating.png](/DXMainClient/Resources/DTA/negotiating.png) 与 [negotiationFailed.png](/DXMainClient/Resources/DTA/negotiationFailed.png) 复制到客户端的 `Resources` 文件夹。
 - `OptionsWindow` 新增了 "Storage" 标签页。为了在现有 `576` 像素宽的窗口中容纳七个标签，标签改用 78 像素宽的贴图。请将 [78pxtab.png](/DXMainClient/Resources/DTA/Default%20Theme/78pxtab.png) 与 [78pxtab_c.png](/DXMainClient/Resources/DTA/Default%20Theme/78pxtab_c.png) 复制到客户端的 `Resources` 文件夹，或自行提供 `78pxtab.png`/`78pxtab_c.png`（或 `78pxbtn.png`/`78pxbtn_c.png`）。
 - 由于常规 UI 库更新，元素对齐可能略有不同。升级后请检查标签、按钮、列表框与下拉框是否出现裁剪或错位。
+- `PlayerNameOptionsPanel`、`PlayerAIQuickOptionsPanel` 与 `PlayerExtraOptionsPanel` 现在支持各自读取独立 INI 文件（`PlayerNameOptionsPanel.ini`、`PlayerAIQuickOptionsPanel.ini`、`PlayerExtraOptionsPanel.ini`），由 `ClientDefinitions.ini` 的 `[Settings]` → `UseIndependentPlayerPanelINIs` 开关控制，默认 `false`。
+  - 默认（`false`）：三个面板继续由 `GameLobbyBase.ini` 配置。面板自身的段不变（如 `[PlayerAIQuickOptionsPanel]`）；子控件段改为带面板名前缀，如 `[PlayerNameOptionsPanel_btnClose]`、`[PlayerAIQuickOptionsPanel_lblAIDifficulty]`。此前不带前缀的同名段（如 `[lblSide]`、`[lblColor]`）不会再生效到这些面板的子控件，避免与大厅控件重名。
+  - 设为 `true`：面板会先读取对应的独立文件（独立文件中的子控件段不加前缀），随后 `GameLobbyBase.ini` 仍可配置这些面板（面板段 + 带前缀的子控件段），并覆盖独立文件中的同名设置。
+  - AI 快捷选项面板的标签已更名为 `lblAIDifficulty`、`lblAISide`、`lblAIColor`、`lblAITeam`，避免与大厅的 `lblDifficulty`（联合作战难度下拉框标签）以及玩家列表的 `lblSide`/`lblColor`/`lblTeam` 重名。若自定义过这些段，请同步重命名。
+  - 独立文件中的段不能直接引用 `GameLobbyBase.ini` 里的 `$BaseSection` 目标段；请把需要的尺寸/位置键直接写在各自文件中，或通过 `$Include` / `[INISystem] BasedOn` 引入包含这些段的文件。
 
 ## 2.13.0
 

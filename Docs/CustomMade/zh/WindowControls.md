@@ -688,7 +688,7 @@ CnCNet 房间列表大厅。
 
 AI 快捷选项面板。
 
-- 源码：`DXMainClient\DXGUI\Multiplayer\PlayerAIQuickOptionsPanel.cs`　基类：`XNAPanel`　INI：`PlayerAIQuickOptionsPanel.ini`　控件：9 个
+- 源码：`DXMainClient\DXGUI\Multiplayer\PlayerAIQuickOptionsPanel.cs`　基类：`INItializableWindow`　INI：`PlayerAIQuickOptionsPanel.ini`（可选，需 `UseIndependentPlayerPanelINIs=true`；`GameLobbyBase.ini` 始终可配置并覆盖）　控件：9 个
 
 | 控件名 | 用途 / 说明 | 类型 | 创建方式 |
 |---|---|---|---|
@@ -706,7 +706,7 @@ AI 快捷选项面板。
 
 玩家额外选项面板：强制阵营/颜色/起始位置、队伍起始映射。
 
-- 源码：`DXMainClient\DXGUI\Multiplayer\PlayerExtraOptionsPanel.cs`　基类：`XNAPanel`　INI：`PlayerExtraOptionsPanel.ini`　控件：11 个
+- 源码：`DXMainClient\DXGUI\Multiplayer\PlayerExtraOptionsPanel.cs`　基类：`INItializableWindow`　INI：`PlayerExtraOptionsPanel.ini`（可选，需 `UseIndependentPlayerPanelINIs=true`；`GameLobbyBase.ini` 始终可配置并覆盖）　控件：11 个
 
 | 控件名 | 用途 / 说明 | 类型 | 创建方式 |
 |---|---|---|---|
@@ -726,7 +726,7 @@ AI 快捷选项面板。
 
 玩家名称选项面板。
 
-- 源码：`DXMainClient\DXGUI\Multiplayer\PlayerNameOptionsPanel.cs`　基类：`XNAPanel`　INI：`PlayerNameOptionsPanel.ini`　控件：12 个
+- 源码：`DXMainClient\DXGUI\Multiplayer\PlayerNameOptionsPanel.cs`　基类：`INItializableWindow`　INI：`PlayerNameOptionsPanel.ini`（可选，需 `UseIndependentPlayerPanelINIs=true`；`GameLobbyBase.ini` 始终可配置并覆盖）　控件：12 个
 
 | 控件名 | 用途 / 说明 | 类型 | 创建方式 |
 |---|---|---|---|

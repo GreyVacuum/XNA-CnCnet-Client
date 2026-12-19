@@ -111,9 +111,9 @@ btnExtra=XNAClientButton
 | `MainMenu` | `XNAWindow` | `DXMainClient/DXGUI/Generic/MainMenu.cs` | 主菜单窗口 | [MainMenu](INISystem.md#mainmenu) |
 | `MapPreviewBox` | `XNAPanel` | `DXMainClient/DXGUI/Multiplayer/GameLobby/MapPreviewBox.cs` | 游戏大厅地图预览框 | [MapPreviewBox](INISystem.md#mappreviewbox) |
 | `GameLaunchButton` | `XNAClientButton` | `DXMainClient/DXGUI/Multiplayer/GameLobby/GameLaunchButton.cs` | 大厅“启动游戏”按钮 | - |
-| `PlayerExtraOptionsPanel` | `XNAPanel` | `DXMainClient/DXGUI/Multiplayer/PlayerExtraOptionsPanel.cs` | 玩家额外选项面板（强制随机阵营/队伍/起始位置映射等） | [GameOptions.ini](INISystem.md#gameoptionsini) |
-| `PlayerAIQuickOptionsPanel` | `XNAPanel` | `DXMainClient/DXGUI/Multiplayer/PlayerAIQuickOptionsPanel.cs` | 玩家 AI 快捷选项面板（阵营、难度、颜色） | [GameOptions.ini](INISystem.md#gameoptionsini) |
-| `PlayerNameOptionsPanel` | `XNAPanel` | `DXMainClient/DXGUI/Multiplayer/PlayerNameOptionsPanel.cs` | 玩家名称选项面板 | [GameOptions.ini](INISystem.md#gameoptionsini) |
+| `PlayerExtraOptionsPanel` | `INItializableWindow` | `DXMainClient/DXGUI/Multiplayer/PlayerExtraOptionsPanel.cs` | 玩家额外选项面板（强制随机阵营/队伍/起始位置映射等） | [GameOptions.ini](INISystem.md#gameoptionsini) |
+| `PlayerAIQuickOptionsPanel` | `INItializableWindow` | `DXMainClient/DXGUI/Multiplayer/PlayerAIQuickOptionsPanel.cs` | 玩家 AI 快捷选项面板（阵营、难度、颜色） | [GameOptions.ini](INISystem.md#gameoptionsini) |
+| `PlayerNameOptionsPanel` | `INItializableWindow` | `DXMainClient/DXGUI/Multiplayer/PlayerNameOptionsPanel.cs` | 玩家名称选项面板 | [GameOptions.ini](INISystem.md#gameoptionsini) |
 | `CampaignTagSelector` | `INItializableWindow` | `DXMainClient/DXGUI/Campaign/CampaignTagSelector.cs` | 战役标签选择窗口 | [CampaignSelector](INISystem.md#campaignselector) |
 | `GameLoadingWindow` | `XNAWindow` | `DXMainClient/DXGUI/Generic/GameLoadingWindow.cs` | 读取游戏/回放窗口 | - |
 | `StatisticsWindow` | `XNAWindow` | `DXMainClient/DXGUI/Generic/StatisticsWindow.cs` | 对局统计窗口 | - |

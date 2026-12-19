@@ -1773,6 +1773,15 @@ ReturnToMainMenuOnMissionLaunch=true ; boolean, 启动任务时返回主菜单�
 CampaignTagSelectorEnabled=false     ; boolean, 启用战役标签选择器窗口。
 CampaignGameSpeedControlEnable=false ; boolean, 在战役选择器中启用游戏速度滑块（1-7）。
 UseNetPlayerSameNameRecognition=true ; boolean, 为网络玩家启用同名识别。
+UseIndependentPlayerPanelINIs=false  ; boolean, 让 PlayerNameOptionsPanel / PlayerAIQuickOptionsPanel /
+                                     ;          PlayerExtraOptionsPanel 各自读取独立 INI（`PlayerNameOptionsPanel.ini`
+                                     ;          等）作为基础配置。默认 `false`（不读取独立文件）。
+                                     ;          无论开关如何，`GameLobbyBase.ini` 都仍可配置这三个面板：
+                                     ;          面板自身的段使用面板名（如 `[PlayerAIQuickOptionsPanel]`），
+                                     ;          子控件段使用"面板名_控件名"前缀（如
+                                     ;          `[PlayerNameOptionsPanel_btnClose]`、
+                                     ;          `[PlayerAIQuickOptionsPanel_lblAIDifficulty]`），避免与大厅控件
+                                     ;          重名；大厅 INI 中的设置会覆盖独立文件里的同名设置。
 CustomMissionPath=Maps/CustomMissions ; string, 存放玩家自制地图的文件夹。
 CustomMissionSupplementEnable=true   ; boolean, 复制自定义任务补充文件的总开关。
 CustomMissionSupplementEnable.Battle=true ; boolean, Battle.ini 任务的开关。默认为 CustomMissionSupplementEnable。

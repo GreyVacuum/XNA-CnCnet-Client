@@ -688,7 +688,7 @@ Multiplayer lobby chat, locking and auto-ready controls.
 
 AI quick options panel.
 
-- Source: `DXMainClient\DXGUI\Multiplayer\PlayerAIQuickOptionsPanel.cs` | Base: `XNAPanel` | INI: `PlayerAIQuickOptionsPanel.ini` | Controls: 9
+- Source: `DXMainClient\DXGUI\Multiplayer\PlayerAIQuickOptionsPanel.cs` | Base: `INItializableWindow` | INI: `PlayerAIQuickOptionsPanel.ini` (optional, requires `UseIndependentPlayerPanelINIs=true`; `GameLobbyBase.ini` can always configure and override) | Controls: 9
 
 | Control | Purpose | Type | Creation |
 |---|---|---|---|
@@ -706,7 +706,7 @@ AI quick options panel.
 
 Player extra options: forced side/color/start and team start mapping.
 
-- Source: `DXMainClient\DXGUI\Multiplayer\PlayerExtraOptionsPanel.cs` | Base: `XNAPanel` | INI: `PlayerExtraOptionsPanel.ini` | Controls: 11
+- Source: `DXMainClient\DXGUI\Multiplayer\PlayerExtraOptionsPanel.cs` | Base: `INItializableWindow` | INI: `PlayerExtraOptionsPanel.ini` (optional, requires `UseIndependentPlayerPanelINIs=true`; `GameLobbyBase.ini` can always configure and override) | Controls: 11
 
 | Control | Purpose | Type | Creation |
 |---|---|---|---|
@@ -726,7 +726,7 @@ Player extra options: forced side/color/start and team start mapping.
 
 Player name options panel.
 
-- Source: `DXMainClient\DXGUI\Multiplayer\PlayerNameOptionsPanel.cs` | Base: `XNAPanel` | INI: `PlayerNameOptionsPanel.ini` | Controls: 12
+- Source: `DXMainClient\DXGUI\Multiplayer\PlayerNameOptionsPanel.cs` | Base: `INItializableWindow` | INI: `PlayerNameOptionsPanel.ini` (optional, requires `UseIndependentPlayerPanelINIs=true`; `GameLobbyBase.ini` can always configure and override) | Controls: 12
 
 | Control | Purpose | Type | Creation |
 |---|---|---|---|
