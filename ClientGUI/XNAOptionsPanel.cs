@@ -1,4 +1,5 @@
 using ClientCore;
+using ClientCore.Launch;
 using ClientGUI.Settings;
 using Microsoft.Xna.Framework;
 using Rampastring.Tools;
@@ -66,7 +67,7 @@ namespace ClientGUI
 
             layoutInitialized = true;
 
-            GameProcessLogic.GameProcessExited += GameProcessExited_Callback;
+            GameSessionManager.GameExited += GameProcessExited_Callback;
         }
 
         public override void Update(GameTime gameTime)

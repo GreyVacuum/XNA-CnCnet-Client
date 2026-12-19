@@ -221,11 +221,8 @@ namespace DTAClient.Domain.Multiplayer
             }
         }
 
-        public void ApplySpawnIniCode(IniFile spawnIni)
-        {
-            foreach (KeyValuePair<string, string> key in ForcedSpawnIniOptions)
-                spawnIni.SetStringValue("Settings", key.Key, key.Value);
-        }
+        /// <summary>Returns the spawn.ini [Settings] keys this game mode forces.</summary>
+        public IReadOnlyList<KeyValuePair<string, string>> GetForcedSpawnIniOptions() => ForcedSpawnIniOptions;
 
         public void ApplyMissionIniOptionsToSpawnIni(IniFile spawnIni)
         {
@@ -236,6 +233,9 @@ namespace DTAClient.Domain.Multiplayer
         {
             MissionIniOptionsParser.Apply(mapIni, missionIniOptions, MissionIniOptionDirection.Map);
         }
+
+        /// <summary>The mission INI options this game mode defines.</summary>
+        internal IReadOnlyList<MissionIniOption> MissionIniOptions => missionIniOptions;
 
         public List<IniFile> GetMapRulesIniFiles(Random pseudoRandom)
         {

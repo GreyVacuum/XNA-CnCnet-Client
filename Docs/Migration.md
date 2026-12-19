@@ -2,16 +2,24 @@
 
 > [!NOTE]
 > CnCNet has a program called `Migration Tool` that implements all the instructions described down below notices to automate the migration process.
-> To use this tool, download the latest nightly build and run `Resources\BinariesNET8\MigrationTool\MigrationTool.exe` with older client path as the first argument. 
+> To use this tool, download the migration tool from the latest release and run `MigrationTool.exe` with the path of the older client folder as the first argument.
 > 
-> Example: `MigrationTool.exe C:\TiberianSunClient`
-> 
+> Example: `MigrationTool.exe C:\TiberianSunClient --from 2.12.0`
+>
+> Pass the current version of the older client folder to `--from`.
+>
 > It is recommended that you back up the client configuration before running the migration tool.
 
 This document lists all the breaking changes and how to address them. Each section corresponds to the migration steps that are required to upgrade to the selected version. If you're skipping multiple versions in the upgrade process - you have to apply all corresponding migration steps.
 
 > [!NOTE]
 > You should always delete the `Binaries` and `BinariesNET8` folders when updating. See [How to update to latest client version](HowToUpdate.md) guide for a step-by-step process of updating the client binaries in your mod/game package.
+
+## 3.0.1
+
+- The OK button of the password request window has been renamed from `btnOK` to `btnPasswordOK`, so that a `[btnOK]` section in `GenericWindow.ini` (such as the one used for the privacy notification) no longer moves it over the Cancel button. If you style this button in `PasswordRequestWindow.ini`, rename the `[btnOK]` section there to `[btnPasswordOK]`. Translation keys `INI:Controls:PasswordRequestWindow:btnOK:*` become `INI:Controls:PasswordRequestWindow:btnPasswordOK:*`.
+- If your `GenericWindow.ini` still has `Size=490,205` in `[GameCreationWindow]` from the example theme, remove it. It clips the game creation window since the tunnel controls were added in 3.0.0.
+- The `rank.png` icon above the rank column of the game lobby map list is now drawn at its own size, centered in the header, instead of being stretched to fill it. Normally, you can ignore this change. If your `rank.png` is not 19 pixels tall and you prefer the old look, resize it to 19 pixels tall.
 
 ## 3.0.0
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ClientCore;
+using ClientCore.Extensions;
 
 namespace DTAClient.Domain.Multiplayer
 {
@@ -189,6 +190,7 @@ namespace DTAClient.Domain.Multiplayer
             overrideGameRandomLocations |= ClientConfiguration.Instance.UseClientRandomStartLocations;
             if (IsSpectator)
             {
+                RealStartingWaypoint = -1;
                 StartingWaypoint = 90;
                 return;
             }

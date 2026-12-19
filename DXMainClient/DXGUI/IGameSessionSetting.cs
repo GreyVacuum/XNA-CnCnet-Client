@@ -1,3 +1,7 @@
+using System.Collections.Generic;
+
+using ClientCore.Launch;
+
 using DTAClient.Domain.Multiplayer;
 
 using Rampastring.Tools;
@@ -29,9 +33,8 @@ public interface IGameSessionSetting
     /// </summary>
     int Value { get; set; }
 
-    /// <summary>Applies the associated code to the spawn.ini file.</summary>
-    /// <param name="spawnIni">The spawn.ini file.</param>
-    void ApplySpawnIniCode(IniFile spawnIni);
+    /// <summary>Gets the spawn.ini options this setting currently writes.</summary>
+    IReadOnlyList<SpawnOption> GetSpawnIniOptions();
 
     /// <summary>Applies the associated code to the map INI file.</summary>
     /// <param name="mapIni">The map INI file.</param>

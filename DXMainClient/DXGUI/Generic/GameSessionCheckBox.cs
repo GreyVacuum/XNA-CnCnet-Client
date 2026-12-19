@@ -4,6 +4,7 @@ using System.Linq;
 
 using ClientCore.Extensions;
 using ClientCore.I18N;
+using ClientCore.Launch;
 
 using ClientGUI;
 
@@ -433,10 +434,12 @@ public class GameSessionCheckBox : XNAClientCheckBox, IGameSessionSetting, IGame
         set => Checked = value != 0;  // 0 = unchecked/off, 1 = checked/on
     }
 
-    public void ApplySpawnIniCode(IniFile spawnIni)
+    public IReadOnlyList<SpawnOption> GetSpawnIniOptions()
     {
+        var options = new List<SpawnOption>();
+
         if (!AffectsSpawnIni)
-            return;
+            return options;
 
         // 写入未开启 SpawnWriteCustom 的 SpawnIniEntries 到 spawn.ini
         if (spawnIniEntries.Count > 0)
@@ -456,28 +459,40 @@ public class GameSessionCheckBox : XNAClientCheckBox, IGameSessionSetting, IGame
                 if (ShouldSkipEmptySpawnIniValue(kvp.Key, value))
                     continue;
 
-                spawnIni.SetStringValue(project, entry.Option, value);
+                options.Add(new SpawnOption(entry.Option, value, project));
             }
         }
         else
         {
             // Fallback: legacy single-option behavior
             if (String.IsNullOrEmpty(spawnIniOption))
-                return;
+                return options;
 
             bool writeCustom = spawnWriteCustoms.TryGetValue(0, out var v0) ? v0 : spawnWriteCustom;
             if (writeCustom)
-                return;
+                return options;
 
             string outVal = GetSpawnIniValue(enabledSpawnIniValue, disabledSpawnIniValue);
             if (ShouldSkipEmptySpawnIniValue(0, outVal))
-                return;
+                return options;
 
-            spawnIni.SetStringValue(spawnIniProject, spawnIniOption, outVal);
+            options.Add(new SpawnOption(spawnIniOption, outVal, spawnIniProject));
         }
 
         // 若 CustomWriteSpawn 开启，将 CustomIniPath 应用到 spawn.ini 而非 spawnmap.ini
-        ApplyCustomIniPathsByConfig(spawnIni, null, writeToSpawn: true);
+        var customIniOptions = new IniFile();
+        ApplyCustomIniPathsByConfig(customIniOptions, null, writeToSpawn: true);
+        foreach (string sectionName in customIniOptions.GetSections())
+        {
+            IniSection section = customIniOptions.GetSection(sectionName);
+            if (section == null)
+                continue;
+
+            foreach (var kvp in section.Keys)
+                options.Add(new SpawnOption(kvp.Key, kvp.Value, sectionName));
+        }
+
+        return options;
     }
 
     public void ApplyMapCode(IniFile mapIni, GameMode gameMode)

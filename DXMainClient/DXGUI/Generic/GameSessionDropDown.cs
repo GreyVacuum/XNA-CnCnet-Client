@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 
 using ClientCore.Extensions;
+using ClientCore.Launch;
 using ClientCore.I18N;
+using ClientCore.Launch;
 
 using ClientGUI;
 
@@ -618,13 +620,12 @@ public class GameSessionDropDown : XNAClientDropDown, IGameSessionSetting, IGame
         set => SelectedIndex = value;
     }
 
-    public void ApplySpawnIniCode(IniFile spawnIni)
+    public IReadOnlyList<SpawnOption> GetSpawnIniOptions()
     {
-        if (!AffectsSpawnIni)
-            return;
+        var options = new List<SpawnOption>();
 
-        if (SelectedIndex < 0 || SelectedIndex >= Items.Count)
-            return;
+        if (!AffectsSpawnIni || SelectedIndex < 0 || SelectedIndex >= Items.Count)
+            return options;
 
         // If a custom item is selected, write its custom value
         if (IsCustomItemIndex(SelectedIndex))
@@ -648,38 +649,31 @@ public class GameSessionDropDown : XNAClientDropDown, IGameSessionSetting, IGame
                         continue;
 
                     string project = string.IsNullOrEmpty(entry.Project) ? spawnIniProject : entry.Project;
-                    spawnIni.SetStringValue(project, entry.Option, cv);
+                    options.Add(new SpawnOption(entry.Option, cv, project));
                 }
 
-                return;
+                return options;
             }
 
             if (String.IsNullOrEmpty(spawnIniOption))
             {
                 Logger.Log("GameLobbyDropDown.WriteSpawnIniCode: " + Name + " has no associated spawn INI option!");
-                return;
+                return options;
             }
 
             bool writeCustom0 = spawnWriteCustoms.TryGetValue(0, out var v0) ? v0 : spawnWriteCustom;
             if (writeCustom0)
-                return;
+                return options;
 
             if (ShouldSkipEmptySpawnIniValue(0, cv))
-                return;
+                return options;
 
-            if (InputBoxDataMode == InputBoxDataMode.INTEGER)
-            {
-                if (int.TryParse(cv, out int intValue))
-                    spawnIni.SetIntValue(spawnIniProject, spawnIniOption, intValue);
-                else
-                    spawnIni.SetStringValue(spawnIniProject, spawnIniOption, cv);
-            }
-            else
-            {
-                spawnIni.SetStringValue(spawnIniProject, spawnIniOption, cv);
-            }
+            string customValue = cv;
+            if (InputBoxDataMode == InputBoxDataMode.INTEGER && int.TryParse(cv, out int intValue))
+                customValue = SpawnOptionLayer.FormatInt(intValue);
 
-            return;
+            options.Add(new SpawnOption(spawnIniOption, customValue, spawnIniProject));
+            return options;
         }
 
         // if we have indexed spawn ini entries, write the ones configured
@@ -700,39 +694,42 @@ public class GameSessionDropDown : XNAClientDropDown, IGameSessionSetting, IGame
                     continue;
 
                 string project = string.IsNullOrEmpty(entry.Project) ? spawnIniProject : entry.Project;
-                spawnIni.SetStringValue(project, entry.Option, tag);
+                options.Add(new SpawnOption(entry.Option, tag, project));
             }
 
-            return;
+            return options;
         }
 
         // Legacy behavior: single spawnIniOption
         if (String.IsNullOrEmpty(spawnIniOption))
         {
             Logger.Log("GameLobbyDropDown.WriteSpawnIniCode: " + Name + " has no associated spawn INI option!");
-            return;
+            return options;
         }
 
         bool writeCustomLegacy = spawnWriteCustoms.TryGetValue(0, out var vLegacy) ? vLegacy : spawnWriteCustom;
         if (writeCustomLegacy)
-            return;
+            return options;
 
+        string value;
         switch (dataWriteMode)
         {
             case DropDownDataWriteMode.BOOLEAN:
-                spawnIni.SetBooleanValue(spawnIniProject, spawnIniOption, SelectedIndex > 0);
+                value = SpawnOptionLayer.FormatBoolean(SelectedIndex > 0);
                 break;
             case DropDownDataWriteMode.INDEX:
-                spawnIni.SetIntValue(spawnIniProject, spawnIniOption, SelectedIndex);
+                value = SpawnOptionLayer.FormatInt(SelectedIndex);
                 break;
             default:
             case DropDownDataWriteMode.STRING:
-                string tag = Items[SelectedIndex].Tag.ToString();
-                if (ShouldSkipEmptySpawnIniValue(0, tag))
-                    return;
-                spawnIni.SetStringValue(spawnIniProject, spawnIniOption, tag);
+                value = Items[SelectedIndex].Tag.ToString();
+                if (ShouldSkipEmptySpawnIniValue(0, value))
+                    return options;
                 break;
         }
+
+        options.Add(new SpawnOption(spawnIniOption, value, spawnIniProject));
+        return options;
     }
 
     public void ApplyMapCode(IniFile mapIni, GameMode gameMode)
