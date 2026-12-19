@@ -4,6 +4,18 @@
 
 破坏性变更不在此处介绍；请参阅 [Migration.md](Migration.md)。
 
+## 3.0.1
+
+- Dynamic（V3）隧道现支持对局内自动故障转移：当前隧道无响应、持续丢包或发现更优隧道时，玩家之间会自动切换到其他隧道。所有时间与阈值可在 `Resources/NetworkDefinitions.ini` 的新 `[V3TunnelNegotiation]` 段中调整，全部键均为可选。详见 [INISystem.md](INISystem.md) 中的 V3 动态隧道设置。
+
+- CnCNet 游戏大厅新增仅房主可见的 `chkAutoLaunch`（自动启动）复选框：房间达到人数上限且所有玩家就绪后自动开始游戏，并走与手动“开始游戏”相同的校验流程。需在 `MultiplayerGameLobby.ini` 中声明该控件。详见 [INISystem.md](INISystem.md)。
+
+- 地图预览右上角的收藏与额外图标按钮可通过 `[MapPreviewBox_btnToggleFavoriteMap]` 与 `[MapPreviewBox_btnToggleExtraTextures]` 配置；`XNAClientToggleButton` 新增 `CheckedHoverTexture` / `UncheckedHoverTexture` 悬停贴图。详见 [INISystem.md](INISystem.md)。
+
+- 多列列表框新增 `HeaderHeight`，可统一设置列标题高度并居中标题文本。详见 [INISystem.md](INISystem.md)。
+
+- 玩家名称 / AI 快捷选项 / 玩家额外选项面板支持各自读取独立 INI（`PlayerNameOptionsPanel.ini` 等），由 `ClientDefinitions.ini` 的 `UseIndependentPlayerPanelINIs` 开关控制，默认关闭；关闭时仍从 `GameLobbyBase.ini` 读取，子控件段使用 `[面板名_控件名]` 前缀。
+
 ## 3.0.0
 
 - 客户端现支持 V3 动态隧道。默认的房主隧道模式为 Dynamic（V3），游戏创建窗口与选项窗口中新增的“隧道模式”选择器提供 3 个选项：Dynamic（V3）、Static（V3）与 Legacy（V2）。设置细节见 [INISystem.md](INISystem.md) 中的 `[MultiPlayer]` 隧道设置（`TunnelMode` / `EnableP2P`）。

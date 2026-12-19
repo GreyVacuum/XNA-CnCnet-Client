@@ -640,10 +640,13 @@ Shared lobby layout used by CnCNetLobby; controls are created by CnCNetLobby.
 
 Lobby map preview.
 
-- Source: `DXMainClient\DXGUI\Multiplayer\GameLobby\MapPreviewBox.cs` | Base: `XNAPanel, ICompositeControl` | INI: `MapPreviewBox.ini` | Controls: 1
+- Source: `DXMainClient\DXGUI\Multiplayer\GameLobby\MapPreviewBox.cs` | Base: `XNAPanel, ICompositeControl` | INI: `MapPreviewBox.ini` | Controls: 4
 
 | Control | Purpose | Type | Creation |
 |---|---|---|---|
+| `CoopBriefingBox` | Co-op briefing box (INI name `MapPreviewBox_CoopBriefingBox`) | `CoopBriefingBox` | Code |
+| `btnToggleFavoriteMap` | Favorite map toggle (INI name `MapPreviewBox_btnToggleFavoriteMap`) | `XNAClientToggleButton` | Code |
+| `btnToggleExtraTextures` | Extra icons toggle (INI name `MapPreviewBox_btnToggleExtraTextures`) | `XNAClientToggleButton` | Code |
 | `mainContextMenu` | Main context menu | `XNAContextMenu` | Code |
 
 ### MapSharingConfirmationPanel
@@ -659,11 +662,12 @@ Lobby map preview.
 
 Multiplayer lobby chat, locking and auto-ready controls.
 
-- Source: `DXMainClient\DXGUI\Multiplayer\GameLobby\MultiplayerGameLobby.cs` | Base: `GameLobbyBase, ISwitchable` | INI: `MultiplayerGameLobby.ini` | Controls: 9
+- Source: `DXMainClient\DXGUI\Multiplayer\GameLobby\MultiplayerGameLobby.cs` | Base: `GameLobbyBase, ISwitchable` | INI: `MultiplayerGameLobby.ini` | Controls: 10
 
 | Control | Purpose | Type | Creation |
 |---|---|---|---|
 | `btnLockGame` | Lock game | `XNAClientButton` | FindChild |
+| `chkAutoLaunch` | Auto launch (host only) | `XNAClientCheckBox` | FindChild |
 | `chkAutoReady` | Auto ready | `XNAClientCheckBox` | FindChild |
 | `lbChatMessages` | Chat history | `ChatListBox` | FindChild |
 | `lbChatMessages_Host` | Chat Messages_Host | `ChatListBox` | Code |

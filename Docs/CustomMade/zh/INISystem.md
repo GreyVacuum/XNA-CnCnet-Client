@@ -621,6 +621,8 @@ _（继承自 [XNAPanel](#xnapanel)）_
 [SOMEMULTICOLUMNLISTBOX]         ; XNAMultiColumnListBox
 FontIndex=0                      ; integer,        字体列表中加载的字体索引。
 LineHeight=                      ; integer,        单个选项行的像素高度（最小 1）。
+HeaderHeight=                    ; integer,        每个列标题的像素高度，标题文本会居中显示。
+                                 ;                 默认取最高的列标题高度。
 DrawSelectionUnderScrollbar=yes  ; boolean,        在滚动条区域下方绘制最后一列选中项的高亮。
 ColumnWidthN=                    ; integer,        索引为 `N` 的列的像素宽度（N 从 0 开始）。
 ColumnX=                         ; HeaderText:Width, 定义一列；`X` 是任意文本。值为 `HeaderText` + `:` + 宽度，
@@ -724,6 +726,8 @@ _（继承自 [XNAButton](#xnabutton)）_
 [SOMECLIENTTOGGLEBUTTON] ; XNAClientToggleButton
 CheckedTexture=          ; string, 切换按钮被勾选时显示的纹理。
 UncheckedTexture=        ; string, 切换按钮未被勾选时显示的纹理。
+CheckedHoverTexture=     ; string, 可选，勾选状态下光标悬停时的纹理。
+UncheckedHoverTexture=   ; string, 可选，未勾选状态下光标悬停时的纹理。
 ToolTip=                 ; text,   提示文本。
 ```
 

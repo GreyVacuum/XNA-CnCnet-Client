@@ -4,6 +4,18 @@ This document describes optional, non-breaking changes. While not mandatory, ado
 
 Breaking changes are not covered here; see [Migration.md](Migration.md) instead.
 
+## 3.0.1
+
+- Dynamic (V3) tunnels now fail over automatically during a game: players move to another tunnel when the current one stops responding, keeps losing packets, or a better one is found. The timings and thresholds can be tuned in the new `[V3TunnelNegotiation]` section of `Resources/NetworkDefinitions.ini`; every key is optional. See the V3 dynamic tunnel settings in [INISystem.md](INISystem.md).
+
+- The CnCNet game lobby gained a host-only `chkAutoLaunch` checkbox that starts the game automatically once the room is full and all players are ready, going through the same validation as a manual launch. Declare the control in `MultiplayerGameLobby.ini`. See [INISystem.md](INISystem.md).
+
+- The map preview's favorite and extra icon buttons can be configured in `[MapPreviewBox_btnToggleFavoriteMap]` and `[MapPreviewBox_btnToggleExtraTextures]`; `XNAClientToggleButton` gained `CheckedHoverTexture` / `UncheckedHoverTexture`. See [INISystem.md](INISystem.md).
+
+- Multi-column list boxes gained `HeaderHeight`, which sets the height of every column header and centers the header text. See [INISystem.md](INISystem.md).
+
+- The player name, AI quick options and extra player options panels can read their own INI files (`PlayerNameOptionsPanel.ini` and so on), controlled by `UseIndependentPlayerPanelINIs` in `ClientDefinitions.ini` and disabled by default. When disabled, they are configured from `GameLobbyBase.ini`, and their child control sections use the `[PanelName_ControlName]` prefix.
+
 ## 3.0.0
 
 - The client now supports V3 dynamic tunnels. The default host tunnel mode is Dynamic (V3), and the new "Tunnel mode" selector in both the game creation window and the Options window offers 3 options: Dynamic (V3), Static (V3), and Legacy (V2). See the `[MultiPlayer]` tunnel settings (`TunnelMode` / `EnableP2P`) in [INISystem.md](INISystem.md) for setup details.
