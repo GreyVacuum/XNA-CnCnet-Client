@@ -642,9 +642,10 @@ namespace ClientCore
         public bool AllowMainMenuBackgroundVideo => clientDefinitionsIni.GetBooleanValue(SETTINGS, nameof(AllowMainMenuBackgroundVideo), false);
 
         /// <summary>
-        /// Activates warnings for development builds of XNA Client
+        /// Activates warnings for development builds of XNA Client.
+        /// Disabled by default; set to true to show the development build marks.
         /// </summary>
-        public bool ShowDevelopmentBuildWarnings => clientDefinitionsIni.GetBooleanValue(SETTINGS, nameof(ShowDevelopmentBuildWarnings), true);
+        public bool ShowDevelopmentBuildWarnings => clientDefinitionsIni.GetBooleanValue(SETTINGS, nameof(ShowDevelopmentBuildWarnings), false);
 
         /// <summary>
         /// Enables the game speed slider (1-7) in the campaign selector.

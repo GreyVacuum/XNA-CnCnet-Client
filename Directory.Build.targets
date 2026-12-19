@@ -31,7 +31,9 @@
   </Target>
 
   <!-- "GetVersion" target is defined in GitVersion package -->
-  <Target Name="NonReleaseBuildWarning" AfterTargets="GetVersion" BeforeTargets="CoreCompile" Condition="'$(MSBuildProjectName)' == 'DXMainClient' AND ($(GitVersion_CommitsSinceVersionSource) != 0)">
+  <!-- Only Debug/DevBuild configurations are development builds. Release builds must not
+       be marked as development just because the commit is not on a version tag. -->
+  <Target Name="NonReleaseBuildWarning" AfterTargets="GetVersion" BeforeTargets="CoreCompile" Condition="'$(MSBuildProjectName)' == 'DXMainClient' AND ($(Configuration.Contains(Debug)) Or $(Configuration.Contains(DevBuild))) AND ($(GitVersion_CommitsSinceVersionSource) != 0)">
     <PropertyGroup>
       <DefineConstants>$(DefineConstants);DEVELOPMENT_BUILD</DefineConstants>
     </PropertyGroup>

@@ -608,7 +608,8 @@ namespace DTAClient.DXGUI.Multiplayer.CnCNet
 
             string clientVersion = GitVersionInformation.AssemblySemVer;
 #if DEVELOPMENT_BUILD
-            clientVersion = $"{GitVersionInformation.CommitDate} {GitVersionInformation.BranchName}@{GitVersionInformation.ShortSha}";
+            if (ClientConfiguration.Instance.ShowDevelopmentBuildWarnings)
+                clientVersion = $"{GitVersionInformation.CommitDate} {GitVersionInformation.BranchName}@{GitVersionInformation.ShortSha}";
 #endif
 
             connectionManager.MainChannel.AddMessage(new ChatMessage(Color.White, Renderer.GetSafeString(
