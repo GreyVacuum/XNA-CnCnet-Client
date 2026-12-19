@@ -653,6 +653,17 @@ namespace ClientCore
 
         public bool UseNetPlayerSameNameRecognition => clientDefinitionsIni.GetBooleanValue(SETTINGS, nameof(UseNetPlayerSameNameRecognition), true);
 
+        /// <summary>
+        /// Whether the player name, AI quick options and extra options panels
+        /// read their own INI files (PlayerNameOptionsPanel.ini and so on)
+        /// instead of being configured from the game lobby INI.
+        /// When disabled (default), the panels read their configuration from the
+        /// lobby INI, and their child controls use sections prefixed by the
+        /// panel name (for example [PlayerNameOptionsPanel_btnClose]) to avoid
+        /// colliding with same-named controls of the lobby.
+        /// </summary>
+        public bool UseIndependentPlayerPanelINIs => clientDefinitionsIni.GetBooleanValue(SETTINGS, nameof(UseIndependentPlayerPanelINIs), false);
+
         #endregion
 
         #region Network definitions

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ClientCore;
 using ClientGUI;
 using DTAClient.Domain.Multiplayer;
 using ClientCore.Extensions;
@@ -11,7 +12,7 @@ using Rampastring.XNAUI.XNAControls;
 
 namespace DTAClient.DXGUI.Multiplayer
 {
-    public class PlayerExtraOptionsPanel : XNAPanel
+    public class PlayerExtraOptionsPanel : INItializableWindow
     {
         private const int maxStartCount = 8;
         private const int defaultX = 24;
@@ -281,7 +282,11 @@ namespace DTAClient.DXGUI.Multiplayer
 
             AddLocationAssignments();
 
+            ReadOwnINIFile = ClientConfiguration.Instance.UseIndependentPlayerPanelINIs;
+
             base.Initialize();
+
+            ReadINIForControlChildren(this);
 
             RefreshTeamStartMappingsPanel();
         }

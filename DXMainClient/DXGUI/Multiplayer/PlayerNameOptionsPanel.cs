@@ -17,7 +17,7 @@ namespace DTAClient.DXGUI.Multiplayer
         public XNAPanel GetContentPanel() => ContentPanel;
     }
 
-    public class PlayerNameOptionsPanel : XNAPanel
+    public class PlayerNameOptionsPanel : INItializableWindow
     {
         private const int ddHeight = 21;
         private const int sideMargin = 22;
@@ -297,11 +297,11 @@ namespace DTAClient.DXGUI.Multiplayer
                 slotY += slotHeight + 4;
             }
 
-            base.Initialize();
-
-            // Set panel size so GetWindowRectangle() returns a non-zero rectangle,
-            // otherwise the parent's GetChildOnCursor() never finds this panel
-            // and none of its children receive input.
+            // Set panel size before reading the INI file so that $Width/$Height
+            // defined in [PlayerNameOptionsPanel] can override these defaults.
+            // A non-zero size is also required for GetWindowRectangle() so the
+            // parent's GetChildOnCursor() finds this panel and its children
+            // receive input.
             Width = panelWidth;
             Height = rowY + scrollPanelHeight + sideMargin;
 
@@ -310,6 +310,12 @@ namespace DTAClient.DXGUI.Multiplayer
                 0,
                 btnClose.Width,
                 btnClose.Height);
+
+            ReadOwnINIFile = ClientConfiguration.Instance.UseIndependentPlayerPanelINIs;
+
+            base.Initialize();
+
+            ReadINIForControlChildren(this);
 
             UpdateEnableControls();
         }

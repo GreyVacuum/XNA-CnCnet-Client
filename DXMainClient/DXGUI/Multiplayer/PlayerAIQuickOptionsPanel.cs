@@ -11,7 +11,7 @@ using Rampastring.XNAUI.XNAControls;
 
 namespace DTAClient.DXGUI.Multiplayer
 {
-    public class PlayerAIQuickOptionsPanel : XNAPanel
+    public class PlayerAIQuickOptionsPanel : INItializableWindow
     {
         private const int ddHeight = 21;
         private const int ddWidth = 110;
@@ -127,7 +127,7 @@ namespace DTAClient.DXGUI.Multiplayer
 
             int rowY = lblHeader.Bottom + titleToFirstRow;
 
-            cmbAIQuickDifficultyLevel = AddDropdownRow(ref rowY, "lblDifficulty",
+            cmbAIQuickDifficultyLevel = AddDropdownRow(ref rowY, "lblAIDifficulty",
                 "Difficulty:".L10N("Client:Main:AIDifficultyLabel"), nameof(cmbAIQuickDifficultyLevel),
                 new[] {
                     "Don't Set".L10N("Client:Main:AIDifficultyDontSet"),
@@ -136,15 +136,15 @@ namespace DTAClient.DXGUI.Multiplayer
                     "Hard".L10N("Client:Main:AIDifficultyHard")
                 }, 3, out chkRandomAIDifficulty);
 
-            cmbAIQuickSide = AddDropdownRow(ref rowY, "lblSide",
+            cmbAIQuickSide = AddDropdownRow(ref rowY, "lblAISide",
                 "Side:".L10N("Client:Main:AISideLabel"), nameof(cmbAIQuickSide),
                 BuildSideItems(), 1, out chkRandomAISide);
 
-            cmbAIQuickColor = AddDropdownRow(ref rowY, "lblColor",
+            cmbAIQuickColor = AddDropdownRow(ref rowY, "lblAIColor",
                 "Color:".L10N("Client:Main:AIColorLabel"), nameof(cmbAIQuickColor),
                 BuildColorItems(), 1, out chkRandomAIColor);
 
-            cmbAIQuickTeam = AddDropdownRow(ref rowY, "lblTeam",
+            cmbAIQuickTeam = AddDropdownRow(ref rowY, "lblAITeam",
                 "Team:".L10N("Client:Main:AITeamLabel"), nameof(cmbAIQuickTeam),
                 BuildTeamItems(), 1, out chkRandomAITeam);
 
@@ -225,7 +225,11 @@ namespace DTAClient.DXGUI.Multiplayer
             chkRandomAIColor.CheckedChanged += (s, e) => { if (!_suppressEvents) OptionsChanged?.Invoke(this, EventArgs.Empty); };
             chkRandomAITeam.CheckedChanged += (s, e) => { if (!_suppressEvents) OptionsChanged?.Invoke(this, EventArgs.Empty); };
 
+            ReadOwnINIFile = ClientConfiguration.Instance.UseIndependentPlayerPanelINIs;
+
             base.Initialize();
+
+            ReadINIForControlChildren(this);
         }
 
         private void BuildQuickActionsPanel()

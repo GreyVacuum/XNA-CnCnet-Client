@@ -22,6 +22,13 @@ namespace ClientGUI
 
         protected CCIniFile ConfigIni { get; private set; }
 
+        /// <summary>
+        /// Whether this window reads its own INI file during initialization.
+        /// Derived windows can turn it off to let a parent window configure them
+        /// from its own INI instead.
+        /// </summary>
+        protected bool ReadOwnINIFile { get; set; } = true;
+
         private bool hasCloseButton = false;
         private bool _initialized = false;
 
@@ -71,6 +78,12 @@ namespace ClientGUI
         {
             if (_initialized)
                 throw new InvalidOperationException("INItializableWindow cannot be initialized twice.");
+
+            if (!ReadOwnINIFile)
+            {
+                base.Initialize();
+                return;
+            }
 
             IniFile sourceIni = ExternalIniFile;
 
@@ -219,8 +232,17 @@ namespace ClientGUI
         }
 
         protected void ReadINIForControl(XNAControl control)
+            => ReadINIForControl(control, control.Name);
+
+        /// <summary>
+        /// Applies a specific INI section to the given control. Used for child
+        /// controls that are configured through sections prefixed by their
+        /// parent's name (for example [PlayerNameOptionsPanel_btnClose]) to
+        /// avoid colliding with same-named controls of the hosting window.
+        /// </summary>
+        protected void ReadINIForControl(XNAControl control, string sectionName)
         {
-            var section = ConfigIni.GetSection(control.Name);
+            var section = ConfigIni.GetSection(sectionName);
             if (section == null)
                 return;
 
@@ -321,6 +343,20 @@ namespace ClientGUI
                     control.ParseINIAttribute(ConfigIni, kvp.Key, kvp.Value);
                 }
             }
+        }
+
+        /// <summary>
+        /// Applies the INI sections of the direct children of the given control
+        /// from this window's own INI file. Intended for windows that create
+        /// their child controls in code instead of declaring them with $CC.
+        /// </summary>
+        protected void ReadINIForControlChildren(XNAControl control)
+        {
+            if (ConfigIni == null)
+                return;
+
+            foreach (XNAControl child in control.Children)
+                ReadINIForControl(child);
         }
 
         /// <summary>

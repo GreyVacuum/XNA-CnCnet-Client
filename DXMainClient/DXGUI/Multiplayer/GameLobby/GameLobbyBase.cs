@@ -450,11 +450,11 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
             if (btnPlayerAIQuickOptionsOpen != null)
             {
+                // The lobby INI can always configure the panel and its children.
+                // Child controls are read from prefixed sections, so they work
+                // both with and without independent panel INI files.
                 PlayerAIQuickOptionsPanel = FindChild<PlayerAIQuickOptionsPanel>(nameof(PlayerAIQuickOptionsPanel));
-                ReadINIForControl(PlayerAIQuickOptionsPanel);
-
-                foreach (var child in PlayerAIQuickOptionsPanel.Children)
-                    ReadINIForControl(child);
+                ApplyPanelINIFromLobby(PlayerAIQuickOptionsPanel);
 
                 // Build the side dropdown items (Don't Set, Random, custom random selectors, concrete sides).
                 // This must be done before LoadDefaults so the SelectedIndex maps to the correct item.
@@ -485,6 +485,23 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
             }
         }
 
+        /// <summary>
+        /// Applies the lobby INI configuration to a player options panel
+        /// regardless of the UseIndependentPlayerPanelINIs setting. The panel's
+        /// own INI file (when enabled) provides the base configuration, and the
+        /// lobby INI can still override it. The panel section is read by the
+        /// panel's name; the child controls are read from sections prefixed by
+        /// the panel name, for example [PlayerNameOptionsPanel_btnClose], so
+        /// that they cannot collide with same-named controls of the lobby.
+        /// </summary>
+        private void ApplyPanelINIFromLobby(XNAControl panel)
+        {
+            ReadINIForControl(panel);
+
+            foreach (XNAControl child in panel.Children)
+                ReadINIForControl(child, $"{panel.Name}_{child.Name}");
+        }
+
         protected void BtnPlayerAIQuickOptions_LeftClick(object sender, EventArgs e)
         {
             if (PlayerAIQuickOptionsPanel.Enabled)
@@ -506,16 +523,18 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                     PlayerNameOptionsPanel.Name = nameof(PlayerNameOptionsPanel);
                     AddChild(PlayerNameOptionsPanel);
 
-                    // Initialize() (called by AddChild) sets the panel size;
-                    // reposition based on the now-known width.
-                    PlayerNameOptionsPanel.X = PlayerOptionsPanel.ClientRectangle.Right - PlayerNameOptionsPanel.Width;
-                    PlayerNameOptionsPanel.Y = PlayerOptionsPanel.ClientRectangle.Y;
+                    // Initialize() (called by AddChild) sets the panel size and reads
+                    // PlayerNameOptionsPanel.ini; only apply the default position when
+                    // the INI did not define one.
+                    if (PlayerNameOptionsPanel.X == 0 && PlayerNameOptionsPanel.Y == 0)
+                    {
+                        PlayerNameOptionsPanel.X = PlayerOptionsPanel.ClientRectangle.Right - PlayerNameOptionsPanel.Width;
+                        PlayerNameOptionsPanel.Y = PlayerOptionsPanel.ClientRectangle.Y;
+                    }
                 }
 
-                ReadINIForControl(PlayerNameOptionsPanel);
-
-                foreach (var child in PlayerNameOptionsPanel.Children)
-                    ReadINIForControl(child);
+                // The lobby INI can always configure the panel and its children.
+                ApplyPanelINIFromLobby(PlayerNameOptionsPanel);
 
                 PlayerNameOptionsPanel.LoadDefaults(GameOptionsIni);
                 PlayerNameOptionsPanel.Disable();
@@ -1613,13 +1632,11 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
             if (btnPlayerExtraOptionsOpen != null)
             {
+                // The lobby INI can always configure the panel and its children.
+                // Child controls are read from prefixed sections, so they work
+                // both with and without independent panel INI files.
                 PlayerExtraOptionsPanel = FindChild<PlayerExtraOptionsPanel>(nameof(PlayerExtraOptionsPanel));
-                ReadINIForControl(PlayerExtraOptionsPanel);
-
-                foreach (var child in PlayerExtraOptionsPanel.Children)
-                {
-                    ReadINIForControl(child);
-                }
+                ApplyPanelINIFromLobby(PlayerExtraOptionsPanel);
 
                 PlayerExtraOptionsPanel.LoadDefaults(GameOptionsIni);
                 PlayerExtraOptionsPanel.Disable();
