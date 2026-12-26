@@ -612,6 +612,8 @@ DrawBorders=true        ; boolean, enables/disables border drawing.
 ; Padding is intentionally ignored by this control.
 ```
 
+When the keyboard focus is on a text box (including the input box edit mode of a drop-down), the arrow keys belong to the text box (caret movement, integer value adjustment) - the panel neither scrolls nor takes the focus.
+
 In `INItializableWindow` (`$CC` children or extra controls), use the composite `XNAClientScrollPanel` instead: it registers the content panel and scrollbars as its sub-controls, preventing them from being initialized twice. All other INI keys are the same as for `XNAScrollPanel`.
 
 ### [XNAContextMenu](https://github.com/Rampastring/Rampastring.XNAUI/blob/master/XNAControls/XNAContextMenu.cs)
