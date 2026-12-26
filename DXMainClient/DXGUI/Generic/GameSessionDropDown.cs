@@ -1300,6 +1300,12 @@ public class GameSessionDropDown : XNAClientDropDown, IGameSessionSetting, IGame
             SelectedIndex = lockedIndex;
     }
 
+    /// <summary>
+    /// 输入框编辑模式下 AllowDropDown 会被置为 false，但滚轮仍用于修改整数值，
+    /// 因此该状态下也要从滚动面板手里拿回滚轮，否则输入框的滚轮改值会被面板吞掉。
+    /// </summary>
+    public override bool HandlesMouseWheel => base.HandlesMouseWheel || isInputBoxMode;
+
     public override void OnMouseScrolled(InputEventArgs inputEventArgs)
     {
         if (isInputBoxMode && InputBoxDataMode == InputBoxDataMode.INTEGER && InputBoxIntegerScroll && InputBoxIntegerScrollMouse)
