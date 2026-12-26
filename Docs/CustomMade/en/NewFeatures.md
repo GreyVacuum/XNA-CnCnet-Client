@@ -16,6 +16,8 @@ Breaking changes are not covered here; see [Migration.md](Migration.md) instead.
 
 - The player name, AI quick options and extra player options panels can read their own INI files (`PlayerNameOptionsPanel.ini` and so on), controlled by `UseIndependentPlayerPanelINIs` in `ClientDefinitions.ini` and disabled by default. When disabled, they are configured from `GameLobbyBase.ini`, and their child control sections use the `[PanelName_ControlName]` prefix.
 
+- Scroll panels gained `AllowMouseWheelScroll` (default `true`): the wheel over a drop-down is handled by the drop-down itself (including numeric input boxes that change their value with the wheel) instead of being consumed by the panel. Set it to `false` to make the panel ignore the mouse wheel completely. See [INISystem.md](INISystem.md).
+
 ## 3.0.0
 
 - The client now supports V3 dynamic tunnels. The default host tunnel mode is Dynamic (V3), and the new "Tunnel mode" selector in both the game creation window and the Options window offers 3 options: Dynamic (V3), Static (V3), and Legacy (V2). See the `[MultiPlayer]` tunnel settings (`TunnelMode` / `EnableP2P`) in [INISystem.md](INISystem.md) for setup details.

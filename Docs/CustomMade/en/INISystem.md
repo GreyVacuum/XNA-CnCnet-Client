@@ -597,6 +597,10 @@ _(inherits [XNAPanel](#xnapanel))_
 ```ini
 [SOMESCROLLPANEL]       ; XNAScrollPanel
 AllowKeyboardInput=true ; boolean, allows scrolling with the arrow keys. Default `true`.
+AllowMouseWheelScroll=true ; boolean, allows scrolling the panel with the mouse wheel. Default `true`. The wheel
+                        ;          is left to a drop-down under the cursor (including drop-downs and numeric
+                        ;          input boxes that change their value with the wheel) instead of scrolling the
+                        ;          panel; set to `false` to disable wheel scrolling of the panel completely.
 AllowScroll=true,true   ; 2 booleans, allows scrolling on X and Y axes (`X,Y`).
 AllowScrollX=true       ; boolean, allows horizontal scrolling. Default `true`.
 AllowScrollY=true       ; boolean, allows vertical scrolling. Default `true`.

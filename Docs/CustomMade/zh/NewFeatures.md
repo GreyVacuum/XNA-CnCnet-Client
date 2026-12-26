@@ -16,6 +16,8 @@
 
 - 玩家名称 / AI 快捷选项 / 玩家额外选项面板支持各自读取独立 INI（`PlayerNameOptionsPanel.ini` 等），由 `ClientDefinitions.ini` 的 `UseIndependentPlayerPanelINIs` 开关控制，默认关闭；关闭时仍从 `GameLobbyBase.ini` 读取，子控件段使用 `[面板名_控件名]` 前缀。
 
+- 滚动面板新增 `AllowMouseWheelScroll`（默认 `true`）：滚轮落在下拉框上时由下拉框自己处理（含数字输入框的滚轮改值），不再被面板吞掉；设为 `false` 可让面板完全忽略鼠标滚轮。详见 [INISystem.md](INISystem.md)。
+
 ## 3.0.0
 
 - 客户端现支持 V3 动态隧道。默认的房主隧道模式为 Dynamic（V3），游戏创建窗口与选项窗口中新增的“隧道模式”选择器提供 3 个选项：Dynamic（V3）、Static（V3）与 Legacy（V2）。设置细节见 [INISystem.md](INISystem.md) 中的 `[MultiPlayer]` 隧道设置（`TunnelMode` / `EnableP2P`）。
