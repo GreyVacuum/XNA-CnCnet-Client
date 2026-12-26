@@ -671,6 +671,8 @@ DrawBorders=true        ; boolean, 启用/禁用边框绘制。
 ; 该控件会故意忽略 Padding。
 ```
 
+键盘焦点在文本框上时（含下拉框右键进入的输入框编辑模式），方向键归文本框使用（移动光标、调整整数值），面板既不滚动也不抢占焦点。
+
 在 `INItializableWindow`（`$CC` 子控件或额外控件）中请使用复合控件 `XNAClientScrollPanel`：它把内容面板与滚动条作为子控件注册，避免它们被初始化两次；其余 INI 键与 `XNAScrollPanel` 相同。
 
 ### [XNAContextMenu](https://github.com/Rampastring/Rampastring.XNAUI/blob/master/XNAControls/XNAContextMenu.cs)
