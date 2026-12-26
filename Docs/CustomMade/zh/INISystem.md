@@ -657,6 +657,9 @@ _（继承自 [XNAPanel](#xnapanel)）_
 ```ini
 [SOMESCROLLPANEL]       ; XNAScrollPanel
 AllowKeyboardInput=true ; boolean, 允许使用方向键滚动。默认 `true`。
+AllowMouseWheelScroll=true ; boolean, 允许使用鼠标滚轮滚动面板。默认 `true`。滚轮落在下拉框上时，
+                        ;          面板让出滚轮事件，由下拉框自己处理（含数字输入框的滚轮改值），
+                        ;          设为 `false` 则面板完全不用滚轮。
 AllowScroll=true,true   ; 2 booleans, 允许在 X 和 Y 轴上滚动（`X,Y`）。
 AllowScrollX=true       ; boolean, 允许水平滚动。默认 `true`。
 AllowScrollY=true       ; boolean, 允许垂直滚动。默认 `true`。
