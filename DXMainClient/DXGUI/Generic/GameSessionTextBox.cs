@@ -173,6 +173,12 @@ public class GameSessionTextBox : XNATextBox, IGameSessionSetting
     private bool customWriteSpawn = false;
 
     /// <summary>
+    /// Whether this text box can be used as a game list filter (All / On / Off
+    /// based on whether the parsed value is not zero).
+    /// </summary>
+    public bool ShowInFilters { get; private set; }
+
+    /// <summary>
     /// Whether the INI file referenced by CustomIniPath should be applied.
     /// A text box is considered enabled when its text is not empty.
     /// </summary>
@@ -275,6 +281,9 @@ public class GameSessionTextBox : XNATextBox, IGameSessionSetting
                 return;
             case "SortOrder":
                 SortOrder = int.Parse(value);
+                return;
+            case "ShowInFilters":
+                ShowInFilters = Conversions.BooleanFromString(value, false);
                 return;
             case "DefaultValue":
                 defaultText = value ?? string.Empty;

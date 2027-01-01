@@ -243,6 +243,8 @@ namespace DTAClient.DXGUI.Campaign
                 missionDescControl.Width, 30);
             trbDifficultySelector.MinValue = 0;
             trbDifficultySelector.MaxValue = 2;
+            // Tick marks align with the EASY / NORMAL / HARD labels below the trackbar.
+            trbDifficultySelector.ShowTicks = true;
             trbDifficultySelector.BackgroundTexture = AssetLoader.CreateTexture(
                 new Color(0, 0, 0, 128), 2, 2);
             trbDifficultySelector.ButtonTexture = AssetLoader.LoadTextureUncached(
@@ -313,6 +315,8 @@ namespace DTAClient.DXGUI.Campaign
                     trackbarWidth, 22);
                 trbGameSpeedSelector.MinValue = 0;
                 trbGameSpeedSelector.MaxValue = 6;
+                // Tick marks align with the speed number labels below the trackbar.
+                trbGameSpeedSelector.ShowTicks = true;
                 trbGameSpeedSelector.BackgroundTexture = AssetLoader.CreateTexture(
                     new Color(0, 0, 0, 128), 2, 2);
                 trbGameSpeedSelector.ButtonTexture = trackbarBtnTex;

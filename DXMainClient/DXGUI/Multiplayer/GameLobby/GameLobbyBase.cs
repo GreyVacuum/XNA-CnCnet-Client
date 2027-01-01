@@ -3516,6 +3516,8 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
             var checkBoxListClone = new List<GameLobbyCheckBox>(CheckBoxes);
             var dropDownListClone = new List<GameLobbyDropDown>(DropDowns);
+            var trackBarListClone = new List<GameLobbyTrackbar>(TrackBars);
+            var textBoxListClone = new List<GameLobbyTextBox>(TextBoxes);
 
             ApplyForcedCheckBoxOptions(checkBoxListClone, GameMode.ForcedCheckBoxValues);
             ApplyForcedCheckBoxOptions(checkBoxListClone, Map.ForcedCheckBoxValues);
@@ -3523,19 +3525,32 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
             ApplyForcedDropDownOptions(dropDownListClone, GameMode.ForcedDropDownValues);
             ApplyForcedDropDownOptions(dropDownListClone, Map.ForcedDropDownValues);
 
+            // Trackbar and text box forced options carry integer values, so they
+            // share the ForcedDropDownValues lists with dropdowns; matching is
+            // done by control name.
+            ApplyForcedTrackBarOptions(trackBarListClone, GameMode.ForcedDropDownValues);
+            ApplyForcedTrackBarOptions(trackBarListClone, Map.ForcedDropDownValues);
+
+            ApplyForcedTextBoxOptions(textBoxListClone, GameMode.ForcedDropDownValues);
+            ApplyForcedTextBoxOptions(textBoxListClone, Map.ForcedDropDownValues);
+
             foreach (var chkBox in checkBoxListClone)
                 chkBox.Checked = chkBox.HostChecked;
 
             foreach (var dd in dropDownListClone)
                 dd.SelectedIndex = dd.HostSelectedIndex;
 
-            // Trackbars and text boxes are never forced by maps or game modes,
-            // so they are always restored from the host-defined values.
-            foreach (var trackBar in TrackBars)
+            foreach (var trackBar in trackBarListClone)
+            {
+                trackBar.AllowChanges = true;
                 trackBar.Value = trackBar.HostValue;
+            }
 
-            foreach (var textBox in TextBoxes)
+            foreach (var textBox in textBoxListClone)
+            {
+                textBox.AllowChanges = true;
                 textBox.Text = textBox.HostText;
+            }
 
             // Enable all sides by default
             foreach (var ddSide in ddPlayerSides)
@@ -3676,6 +3691,36 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                     dropDown.SelectedIndex = option.Value;
                     dropDown.AllowDropDown = false;
                     optionList.Remove(dropDown);
+                }
+            }
+        }
+
+        private void ApplyForcedTrackBarOptions(List<GameLobbyTrackbar> optionList,
+            List<KeyValuePair<string, int>> forcedOptions)
+        {
+            foreach (KeyValuePair<string, int> option in forcedOptions)
+            {
+                GameLobbyTrackbar trackBar = TrackBars.Find(tb => tb.Name == option.Key);
+                if (trackBar != null)
+                {
+                    trackBar.Value = option.Value;
+                    trackBar.AllowChanges = false;
+                    optionList.Remove(trackBar);
+                }
+            }
+        }
+
+        private void ApplyForcedTextBoxOptions(List<GameLobbyTextBox> optionList,
+            List<KeyValuePair<string, int>> forcedOptions)
+        {
+            foreach (KeyValuePair<string, int> option in forcedOptions)
+            {
+                GameLobbyTextBox textBox = TextBoxes.Find(tb => tb.Name == option.Key);
+                if (textBox != null)
+                {
+                    textBox.Value = option.Value;
+                    textBox.AllowChanges = false;
+                    optionList.Remove(textBox);
                 }
             }
         }

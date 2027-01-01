@@ -10,6 +10,9 @@ using ClientGUI;
 using DTAClient.Domain.Multiplayer;
 using DTAClient.DXGUI.Multiplayer.GameLobby;
 
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
 using Rampastring.Tools;
 using Rampastring.XNAUI;
 using Rampastring.XNAUI.XNAControls;
@@ -42,6 +45,12 @@ namespace DTAClient.DXGUI.Generic;
 ///                          spawnmap.ini (default: false).
 ///   MapCodeModePath      - base directory prefix for CustomIniPath.
 ///   Step                 - value change applied per mouse wheel step (default: 1).
+///   ShowTicks            - draw tick marks on the track (default: false).
+///   TickInterval         - draw one tick every N values (default: 1);
+///                          tick count = (MaxValue - MinValue) / TickInterval + 1.
+///   ShowValueLabel       - display the current value in a label below the
+///                          trackbar (default: false; reserve ~16px of space).
+///   ValueFormat          - format string for the value label ({0} = value).
 ///   BroadcastToLobby     - include the value in the game list broadcast (default: false).
 ///   DefaultValue         - the default (and initial) value of the trackbar.
 /// </remarks>
@@ -147,6 +156,12 @@ public class GameSessionTrackbar : XNATrackbar, IGameSessionSetting
     private int defaultValue;
 
     /// <summary>
+    /// Whether this trackbar can be used as a game list filter (All / On / Off
+    /// based on whether the value is not zero).
+    /// </summary>
+    public bool ShowInFilters { get; private set; }
+
+    /// <summary>
     /// Whether the INI file referenced by CustomIniPath should be applied.
     /// A trackbar is considered enabled when its value is not zero.
     /// </summary>
@@ -229,6 +244,9 @@ public class GameSessionTrackbar : XNATrackbar, IGameSessionSetting
                 return;
             case "SortOrder":
                 SortOrder = int.Parse(value);
+                return;
+            case "ShowInFilters":
+                ShowInFilters = Conversions.BooleanFromString(value, false);
                 return;
             case "DefaultValue":
                 defaultValue = iniFile.GetIntValue(Name, key, 0);

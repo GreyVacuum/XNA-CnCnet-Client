@@ -501,7 +501,19 @@ namespace DTAClient.DXGUI.Multiplayer.CnCNet
                 if (filterValue == null)
                     continue;
 
-                if (game.BroadcastedGameOptionValues[i] != filterValue.Value)
+                int optionValue = game.BroadcastedGameOptionValues[i];
+
+                // Track bars and text box filters use All / On / Off semantics:
+                // "On" matches any non-zero value instead of an exact match.
+                if (broadcastableSettings[i] is GameLobbyTrackbar or GameLobbyTextBox)
+                {
+                    if ((filterValue.Value != 0) != (optionValue != 0))
+                        return false;
+
+                    continue;
+                }
+
+                if (optionValue != filterValue.Value)
                     return false;
             }
 

@@ -292,6 +292,16 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                     {
                         skirmishSettingsIni.SetStringValue("GameOptions", cb.Name, cb.Checked.ToString());
                     }
+
+                    foreach (GameLobbyTrackbar trackBar in TrackBars)
+                    {
+                        skirmishSettingsIni.SetStringValue("GameOptions", trackBar.Name, trackBar.Value.ToString());
+                    }
+
+                    foreach (GameLobbyTextBox textBox in TextBoxes)
+                    {
+                        skirmishSettingsIni.SetStringValue("GameOptions", textBox.Name, textBox.Text);
+                    }
                 }
 
                 skirmishSettingsIni.WriteIniFile();
@@ -455,6 +465,31 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                     }
 
                     cb.Checked = skirmishSettingsIni.GetBooleanValue("GameOptions", cb.Name, cb.Checked);
+                }
+
+                foreach (GameLobbyTrackbar trackBar in TrackBars)
+                {
+                    // Forced track bars use their forced value instead of the saved one.
+                    if ((GameMode?.ForcedDropDownValues.Any(p => p.Key.Equals(trackBar.Name)) ?? false) ||
+                        (Map?.ForcedDropDownValues.Any(p => p.Key.Equals(trackBar.Name)) ?? false))
+                    {
+                        Logger.Log("Track bar '" + trackBar.Name + "' has a forced value - saved settings ignored.");
+                        continue;
+                    }
+
+                    trackBar.Value = skirmishSettingsIni.GetIntValue("GameOptions", trackBar.Name, trackBar.Value);
+                }
+
+                foreach (GameLobbyTextBox textBox in TextBoxes)
+                {
+                    if ((GameMode?.ForcedDropDownValues.Any(p => p.Key.Equals(textBox.Name)) ?? false) ||
+                        (Map?.ForcedDropDownValues.Any(p => p.Key.Equals(textBox.Name)) ?? false))
+                    {
+                        Logger.Log("Text box '" + textBox.Name + "' has a forced value - saved settings ignored.");
+                        continue;
+                    }
+
+                    textBox.Text = skirmishSettingsIni.GetStringValue("GameOptions", textBox.Name, textBox.Text);
                 }
             }
         }
