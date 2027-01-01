@@ -489,8 +489,14 @@ namespace DTAClient.DXGUI
                             .AddTransientXnaControl<GameLobbyDropDown>()
                             .AddTransientXnaControl<CampaignCheckBox>()
                             .AddTransientXnaControl<CampaignDropDown>()
+                            .AddTransientXnaControl<GameLobbyTrackbar>()
+                            .AddTransientXnaControl<GameLobbyTextBox>()
+                            .AddTransientXnaControl<CampaignTrackbar>()
+                            .AddTransientXnaControl<CampaignTextBox>()
                             .AddTransientXnaControl<SettingCheckBox>()
                             .AddTransientXnaControl<SettingDropDown>()
+                            .AddTransientXnaControl<SettingTrackbar>()
+                            .AddTransientXnaControl<SettingTextBox>()
                             .AddTransientXnaControl<FileSettingCheckBox>()
                             .AddTransientXnaControl<FileSettingDropDown>();
                     }

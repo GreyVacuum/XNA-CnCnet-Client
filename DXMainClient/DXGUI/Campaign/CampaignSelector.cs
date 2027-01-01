@@ -73,6 +73,8 @@ namespace DTAClient.DXGUI.Campaign
 
         public List<CampaignCheckBox> CheckBoxes { get; } = new();
         public List<CampaignDropDown> DropDowns { get; } = new();
+        public List<CampaignTrackbar> TrackBars { get; } = new();
+        public List<CampaignTextBox> TextBoxes { get; } = new();
 
         private IniFile gameOptionsIni;
 
@@ -241,6 +243,8 @@ namespace DTAClient.DXGUI.Campaign
                 missionDescControl.Width, 30);
             trbDifficultySelector.MinValue = 0;
             trbDifficultySelector.MaxValue = 2;
+            // Tick marks align with the EASY / NORMAL / HARD labels below the trackbar.
+            trbDifficultySelector.ShowTicks = true;
             trbDifficultySelector.BackgroundTexture = AssetLoader.CreateTexture(
                 new Color(0, 0, 0, 128), 2, 2);
             trbDifficultySelector.ButtonTexture = AssetLoader.LoadTextureUncached(
@@ -311,6 +315,8 @@ namespace DTAClient.DXGUI.Campaign
                     trackbarWidth, 22);
                 trbGameSpeedSelector.MinValue = 0;
                 trbGameSpeedSelector.MaxValue = 6;
+                // Tick marks align with the speed number labels below the trackbar.
+                trbGameSpeedSelector.ShowTicks = true;
                 trbGameSpeedSelector.BackgroundTexture = AssetLoader.CreateTexture(
                     new Color(0, 0, 0, 128), 2, 2);
                 trbGameSpeedSelector.ButtonTexture = trackbarBtnTex;
@@ -672,7 +678,8 @@ namespace DTAClient.DXGUI.Campaign
 
             var lobbyOptions = new List<SpawnOption>();
 
-            foreach (IGameSessionSetting setting in CheckBoxes.Cast<IGameSessionSetting>().Concat(DropDowns))
+            foreach (IGameSessionSetting setting in CheckBoxes.Cast<IGameSessionSetting>()
+                .Concat(DropDowns).Concat(TrackBars).Concat(TextBoxes))
                 lobbyOptions.AddRange(setting.GetSpawnIniOptions());
 
             List<SpawnOption> missionSpawnOptions = missionIniOptions
@@ -728,6 +735,12 @@ namespace DTAClient.DXGUI.Campaign
 
             foreach (CampaignDropDown dd in DropDowns)
                 dd.ApplyMapCode(mapIni, gameMode: null);
+
+            foreach (CampaignTrackbar trackBar in TrackBars)
+                trackBar.ApplyMapCode(mapIni, gameMode: null);
+
+            foreach (CampaignTextBox textBox in TextBoxes)
+                textBox.ApplyMapCode(mapIni, gameMode: null);
 
             MissionIniOptionsParser.Apply(mapIni, missionIniOptions, MissionIniOptionDirection.Map);
 
@@ -875,6 +888,23 @@ namespace DTAClient.DXGUI.Campaign
                         cb.Checked = cb.DefaultValue;
                     else if (setting is SettingDropDownBase dd)
                         dd.SelectedIndex = dd.DefaultValue;
+                    else if (setting is SettingTrackbar trackBar)
+                        trackBar.Value = trackBar.DefaultValue;
+                    else if (setting is SettingTextBox textBox)
+                        textBox.Text = textBox.DefaultValue;
+                }
+
+                // Reset campaign track bars and text boxes
+                foreach (CampaignTrackbar trackBar in TrackBars)
+                {
+                    if (trackBar.ResetToDefaultOnGameExit)
+                        trackBar.ResetToDefault();
+                }
+
+                foreach (CampaignTextBox textBox in TextBoxes)
+                {
+                    if (textBox.ResetToDefaultOnGameExit)
+                        textBox.ResetToDefault();
                 }
 
                 SaveSettings();
@@ -1075,6 +1105,12 @@ namespace DTAClient.DXGUI.Campaign
                 foreach (CampaignCheckBox cb in CheckBoxes)
                     settingsIni.SetStringValue("GameOptions", cb.Name, cb.Checked.ToString());
 
+                foreach (CampaignTrackbar trackBar in TrackBars)
+                    settingsIni.SetStringValue("GameOptions", trackBar.Name, trackBar.Value.ToString());
+
+                foreach (CampaignTextBox textBox in TextBoxes)
+                    settingsIni.SetStringValue("GameOptions", textBox.Name, textBox.Text);
+
                 settingsIni.WriteIniFile();
             }
             catch (Exception ex)
@@ -1111,6 +1147,12 @@ namespace DTAClient.DXGUI.Campaign
 
             foreach (CampaignCheckBox cb in CheckBoxes)
                 cb.Checked = settingsIni.GetBooleanValue("GameOptions", cb.Name, cb.Checked);
+
+            foreach (CampaignTrackbar trackBar in TrackBars)
+                trackBar.Value = settingsIni.GetIntValue("GameOptions", trackBar.Name, trackBar.Value);
+
+            foreach (CampaignTextBox textBox in TextBoxes)
+                textBox.Text = settingsIni.GetStringValue("GameOptions", textBox.Name, textBox.Text);
         }
 
         public override void Draw(GameTime gameTime)

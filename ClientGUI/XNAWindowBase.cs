@@ -71,9 +71,25 @@ namespace ClientGUI
                 if (parts.Length != 2)
                     throw new ClientConfigurationException("Invalid ExtraControl specified in " + host.Name + ": " + kvp.Value);
 
-                if (!host.Children.Any(child => child.Name == parts[0]))
+                // When the host is a scroll panel, the declared extra controls are
+                // mounted onto its ContentPanel, so they must also be taken into
+                // account by the duplicate-name check.
+                IEnumerable<XNAControl> existingChildren = host is XNAScrollPanel existingHostPanel
+                    ? existingHostPanel.GetChildrenForINIProcessing()
+                    : host.Children;
+
+                if (!existingChildren.Any(child => child.Name == parts[0]))
                 {
                     XNAControl control = ClientGUICreator.GetXnaControl(parts[1]);
+
+                    // [ScrollPanelMods] (default: No): when the declared type is a plain
+                    // XNAPanel and its own INI section opts in via ScrollPanelMods=Yes,
+                    // transparently upgrade the panel to an XNAScrollPanel. Same
+                    // convention as the $CC handling in INItializableWindow.
+                    if (control.GetType() == typeof(XNAPanel)
+                        && iniFile.GetBooleanValue(parts[0], "ScrollPanelMods", false))
+                        control = new XNAScrollPanel(WindowManager);
+
                     control.Name = parts[0];
                     control.DrawOrder = -host.Children.Count;
 
@@ -85,7 +101,24 @@ namespace ClientGUI
                     if (control is INItializableWindow iniWindow)
                         iniWindow.ExternalIniFile = iniFile;
 
-                    host.AddChild(control);
+                    // A scroll panel host mounts its declared extra controls onto the
+                    // ContentPanel, so they scroll together with the content instead of
+                    // overlapping the scrollbars.
+                    if (host is XNAScrollPanel contentHost)
+                        contentHost.AddContentChild(control);
+                    else
+                        host.AddChild(control);
+
+                    // Composite controls (e.g. XNAClientScrollPanel, MapPreviewBox) mount
+                    // their sub-controls without initializing them, expecting the INI system
+                    // to initialize the sub-controls (same as the $CC handling in
+                    // INItializableWindow). Initialize them here for the window model,
+                    // where attributes are applied later via ReadChildControlAttributes.
+                    if (control is ICompositeControl composite)
+                    {
+                        foreach (var sc in composite.SubControls)
+                            sc.Initialize();
+                    }
 
                     // Recursively allow the new extra control to host its own
                     // extra controls via a [Name]ExtraControls section. Enabled

@@ -199,8 +199,11 @@ namespace DTAClient.DXGUI.Multiplayer
 
             var broadcastableCheckboxes = gameLobby.CheckBoxes.Where(cb => cb.BroadcastToLobby && cb.ShowInFilters).ToList();
             var broadcastableDropdowns = gameLobby.DropDowns.Where(dd => dd.BroadcastToLobby && dd.ShowInFilters).ToList();
+            var broadcastableTrackBars = gameLobby.TrackBars.Where(tb => tb.BroadcastToLobby && tb.ShowInFilters).ToList();
+            var broadcastableTextBoxes = gameLobby.TextBoxes.Where(tb => tb.BroadcastToLobby && tb.ShowInFilters).ToList();
 
-            if (broadcastableCheckboxes.Count == 0 && broadcastableDropdowns.Count == 0)
+            if (broadcastableCheckboxes.Count == 0 && broadcastableDropdowns.Count == 0 &&
+                broadcastableTrackBars.Count == 0 && broadcastableTextBoxes.Count == 0)
                 return;
 
             int currentY = ddMaxPlayerCount.Y + UIDesignConstants.BUTTON_HEIGHT + GAP;
@@ -221,21 +224,22 @@ namespace DTAClient.DXGUI.Multiplayer
             int filterIndex = 0;
             int maxItemHeight = 0;
 
-            // Create filters for broadcastable checkboxes
-            foreach (var checkbox in broadcastableCheckboxes)
+            // Shared builder for All/On/Off (icon-based) filters; used by
+            // checkboxes, trackbars and text boxes alike.
+            GameOptionFilterControl createOnOffFilter(string controlName, string optionName, string labelText,
+                string enabledIcon, string disabledIcon)
             {
-                string optionName = !string.IsNullOrEmpty(checkbox.OptionName) ? checkbox.OptionName : checkbox.Name;
                 var filterControl = new GameOptionFilterControl
                 {
                     OptionName = optionName,
                     IsCheckbox = true,
-                    EnabledIcon = checkbox.EnabledIcon,
-                    DisabledIcon = checkbox.DisabledIcon
+                    EnabledIcon = enabledIcon,
+                    DisabledIcon = disabledIcon
                 };
 
                 Texture2D icon = null;
-                if (!string.IsNullOrEmpty(checkbox.EnabledIcon))
-                    icon = AssetLoader.LoadTexture(checkbox.EnabledIcon);
+                if (!string.IsNullOrEmpty(enabledIcon))
+                    icon = AssetLoader.LoadTexture(enabledIcon);
 
                 int iconWidth = icon?.Width ?? 0;
                 int iconHeight = icon?.Height ?? 0;
@@ -249,7 +253,7 @@ namespace DTAClient.DXGUI.Multiplayer
                 {
                     iconPanel = new XNAPanel(WindowManager)
                     {
-                        Name = $"icon{checkbox.Name}Filter",
+                        Name = $"icon{controlName}Filter",
                         ClientRectangle = new Rectangle(columnX, rowY, iconWidth, iconHeight),
                         DrawBorders = false,
                         BackgroundTexture = icon
@@ -257,10 +261,9 @@ namespace DTAClient.DXGUI.Multiplayer
                     filterControl.IconPanel = iconPanel;
                 }
 
-                string labelText = !string.IsNullOrEmpty(checkbox.OptionName) ? checkbox.OptionName : checkbox.Text;
                 var label = new XNALabel(WindowManager)
                 {
-                    Name = $"lbl{checkbox.Name}Filter",
+                    Name = $"lbl{controlName}Filter",
                     Text = labelText + ":",
                     ClientRectangle = new Rectangle(
                     columnX + iconWidth + (iconWidth > 0 ? iconLabelSpacing : 0), rowY,
@@ -271,7 +274,7 @@ namespace DTAClient.DXGUI.Multiplayer
 
                 var dropdown = new XNAClientDropDown(WindowManager)
                 {
-                    Name = $"dd{checkbox.Name}Filter",
+                    Name = $"dd{controlName}Filter",
                     ClientRectangle = new Rectangle(columnX, rowY + topRowHeight + itemVerticalSpacing, dropdownWidth, UIDesignConstants.BUTTON_HEIGHT)
                 };
 
@@ -279,13 +282,13 @@ namespace DTAClient.DXGUI.Multiplayer
                 dropdown.AddItem(new XNADropDownItem { Text = "All".L10N("Client:Main:FilterAllGames"), Texture = null });
 
                 Texture2D enabledIconTexture = null;
-                if (!string.IsNullOrEmpty(checkbox.EnabledIcon))
-                    enabledIconTexture = AssetLoader.LoadTexture(checkbox.EnabledIcon);
+                if (!string.IsNullOrEmpty(enabledIcon))
+                    enabledIconTexture = AssetLoader.LoadTexture(enabledIcon);
                 dropdown.AddItem(new XNADropDownItem { Text = "On".L10N("Client:Main:FilterOn"), Texture = enabledIconTexture });
 
                 Texture2D disabledIconTexture = null;
-                if (!string.IsNullOrEmpty(checkbox.DisabledIcon))
-                    disabledIconTexture = AssetLoader.LoadTexture(checkbox.DisabledIcon);
+                if (!string.IsNullOrEmpty(disabledIcon))
+                    disabledIconTexture = AssetLoader.LoadTexture(disabledIcon);
                 dropdown.AddItem(new XNADropDownItem { Text = "Off".L10N("Client:Main:FilterOff"), Texture = disabledIconTexture });
 
                 dropdown.SelectedIndex = 0;
@@ -304,6 +307,31 @@ namespace DTAClient.DXGUI.Multiplayer
                 scrollPanel.GetContentPanel().AddChild(label);
 
                 filterIndex++;
+                return filterControl;
+            }
+
+            // Create filters for broadcastable checkboxes
+            foreach (var checkbox in broadcastableCheckboxes)
+            {
+                string labelText = !string.IsNullOrEmpty(checkbox.OptionName) ? checkbox.OptionName : checkbox.Text;
+                // The filter is stored/queried by the control name in
+                // CnCNetLobby.GameOptionsMatch, so always pass the control name
+                // as the storage key (not the localized display name).
+                createOnOffFilter(checkbox.Name, checkbox.Name, labelText, checkbox.EnabledIcon, checkbox.DisabledIcon);
+            }
+
+            // Create filters for broadcastable track bars and text boxes
+            // (All / On / Off based on whether the broadcast value is not zero)
+            foreach (var trackBar in broadcastableTrackBars)
+            {
+                string labelText = !string.IsNullOrEmpty(trackBar.OptionName) ? trackBar.OptionName : trackBar.Name;
+                createOnOffFilter(trackBar.Name, trackBar.Name, labelText, trackBar.EnabledIcon, trackBar.DisabledIcon);
+            }
+
+            foreach (var textBox in broadcastableTextBoxes)
+            {
+                string labelText = !string.IsNullOrEmpty(textBox.OptionName) ? textBox.OptionName : textBox.Name;
+                createOnOffFilter(textBox.Name, textBox.Name, labelText, textBox.EnabledIcon, textBox.DisabledIcon);
             }
 
             // Create filters for broadcastable dropdowns

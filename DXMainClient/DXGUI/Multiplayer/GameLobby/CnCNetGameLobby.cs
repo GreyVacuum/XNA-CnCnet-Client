@@ -2117,6 +2117,12 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
             foreach (GameLobbyDropDown dd in DropDowns)
                 sb.Append(dd.SelectedIndex);
 
+            foreach (GameLobbyTrackbar trackBar in TrackBars)
+                sb.Append(trackBar.Value);
+
+            foreach (GameLobbyTextBox textBox in TextBoxes)
+                sb.Append(textBox.Value);
+
             sb.Append(Convert.ToInt32(Map?.Official ?? false));
             sb.Append(Map?.SHA1 ?? string.Empty);
             sb.Append(GameMode?.Name ?? string.Empty);
@@ -2228,7 +2234,8 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
             int checkBoxIntegerCount = (CheckBoxes.Count / 32) + 1;
 
-            int partIndex = checkBoxIntegerCount + DropDowns.Count;
+            int trackBarStartIndex = checkBoxIntegerCount + DropDowns.Count;
+            int partIndex = trackBarStartIndex + TrackBars.Count + TextBoxes.Count;
 
             if (parts.Length < partIndex + 11 ||
                 (parts[partIndex + 1].Length > 0 && !MapSharer.IsValidSHA1(parts[partIndex + 1])))
@@ -2377,6 +2384,64 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                 }
 
                 DropDowns[i - checkBoxIntegerCount].SelectedIndex = ddSelectedIndex;
+            }
+
+            for (int i = 0; i < TrackBars.Count; i++)
+            {
+                int part = trackBarStartIndex + i;
+
+                if (parts.Length <= part)
+                    return;
+
+                if (!int.TryParse(parts[part], out int trackBarValue))
+                {
+                    AddNotice(("Failed to parse game options sent by game host! " +
+                    "The game host's game version might be different from yours.").L10N("Client:Main:HostGameOptionInvalid"), Color.Red);
+                    return;
+                }
+
+                GameLobbyTrackbar trackBar = TrackBars[i];
+
+                if (trackBar.Value != trackBarValue)
+                {
+                    string tbName = trackBar.OptionName;
+                    if (string.IsNullOrEmpty(tbName))
+                        tbName = trackBar.Name;
+
+                    AddNotice(string.Format("The game host has set {0} to {1}".L10N("Client:Main:HostSetOption"),
+                        tbName, trackBarValue));
+                }
+
+                trackBar.Value = trackBarValue;
+            }
+
+            for (int i = 0; i < TextBoxes.Count; i++)
+            {
+                int part = trackBarStartIndex + TrackBars.Count + i;
+
+                if (parts.Length <= part)
+                    return;
+
+                if (!int.TryParse(parts[part], out int textBoxValue))
+                {
+                    AddNotice(("Failed to parse game options sent by game host! " +
+                    "The game host's game version might be different from yours.").L10N("Client:Main:HostGameOptionInvalid"), Color.Red);
+                    return;
+                }
+
+                GameLobbyTextBox textBox = TextBoxes[i];
+
+                if (textBox.Value != textBoxValue)
+                {
+                    string tbName = textBox.OptionName;
+                    if (string.IsNullOrEmpty(tbName))
+                        tbName = textBox.Name;
+
+                    AddNotice(string.Format("The game host has set {0} to {1}".L10N("Client:Main:HostSetOption"),
+                        tbName, textBoxValue));
+                }
+
+                textBox.Value = textBoxValue;
             }
 
             int randomSeed;

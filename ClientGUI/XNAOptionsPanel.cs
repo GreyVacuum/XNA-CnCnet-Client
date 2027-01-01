@@ -152,6 +152,10 @@ namespace ClientGUI
                     cb.Checked = cb.DefaultValue;
                 else if (setting is SettingDropDownBase dd)
                     dd.SelectedIndex = dd.DefaultValue;
+                else if (setting is SettingTrackbar trackbar)
+                    trackbar.Value = trackbar.DefaultValue;
+                else if (setting is SettingTextBox textBox)
+                    textBox.Text = textBox.DefaultValue;
 
                 setting.Save();
             }

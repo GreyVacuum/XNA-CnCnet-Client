@@ -14,6 +14,7 @@ using System.IO;
 using System.Buffers.Binary;
 using System.Linq;
 using ClientCore.Sorting;
+using DTAClient.DXGUI.Generic;
 using DTAClient.DXGUI.Multiplayer.CnCNet;
 using DTAClient.Online.EventArguments;
 using ClientCore.Extensions;
@@ -91,6 +92,8 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
         public List<GameLobbyCheckBox> CheckBoxes { get; } = new();
         public List<GameLobbyDropDown> DropDowns { get; } = new();
+        public List<GameLobbyTrackbar> TrackBars { get; } = new();
+        public List<GameLobbyTextBox> TextBoxes { get; } = new();
 
         public List<IGameSessionSetting> GetBroadcastableSettings()
         {
@@ -98,6 +101,8 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
             result.AddRange(CheckBoxes.Where(cb => cb.BroadcastToLobby));
             result.AddRange(DropDowns.Where(dd => dd.BroadcastToLobby));
+            result.AddRange(TrackBars.Where(tb => tb.BroadcastToLobby));
+            result.AddRange(TextBoxes.Where(tb => tb.BroadcastToLobby));
 
             return result;
         }
@@ -123,6 +128,14 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
             var broadcastDropDowns = DropDowns.Where(dd => dd.BroadcastToLobby).ToList();
             if (broadcastDropDowns.Count > 0)
                 values.AddRange(broadcastDropDowns.Select(dd => dd.SelectedIndex));
+
+            var broadcastTrackBars = TrackBars.Where(tb => tb.BroadcastToLobby).ToList();
+            if (broadcastTrackBars.Count > 0)
+                values.AddRange(broadcastTrackBars.Select(tb => tb.Value));
+
+            var broadcastTextBoxes = TextBoxes.Where(tb => tb.BroadcastToLobby).ToList();
+            if (broadcastTextBoxes.Count > 0)
+                values.AddRange(broadcastTextBoxes.Select(tb => tb.Value));
 
             return values.Count > 0 ? string.Join(",", values) : string.Empty;
         }
@@ -418,6 +431,8 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                 dd.SelectedIndexChanged += Dropdown_SelectedIndexChanged;
                 dd.CustomValueChanged += Dropdown_CustomValueChanged;
             });
+            TrackBars.ForEach(tb => tb.ValueChanged += TrackBar_ValueChanged);
+            TextBoxes.ForEach(tb => tb.TextChanged += TextBox_TextChanged);
 
             InitializeGameOptionPresetUI();
         }
@@ -1005,6 +1020,26 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
             var checkBox = (GameLobbyCheckBox)sender;
             checkBox.HostChecked = checkBox.Checked;
+            OnGameOptionChanged();
+        }
+
+        private void TrackBar_ValueChanged(object sender, EventArgs e)
+        {
+            if (disableGameOptionUpdateBroadcast)
+                return;
+
+            var trackBar = (GameLobbyTrackbar)sender;
+            trackBar.HostValue = trackBar.Value;
+            OnGameOptionChanged();
+        }
+
+        private void TextBox_TextChanged(object sender, EventArgs e)
+        {
+            if (disableGameOptionUpdateBroadcast)
+                return;
+
+            var textBox = (GameLobbyTextBox)sender;
+            textBox.HostText = textBox.Text;
             OnGameOptionChanged();
         }
 
@@ -2674,7 +2709,8 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
             var lobbyOptions = new List<SpawnOption>();
 
-            foreach (IGameSessionSetting setting in CheckBoxes.Cast<IGameSessionSetting>().Concat(DropDowns))
+            foreach (IGameSessionSetting setting in CheckBoxes.Cast<IGameSessionSetting>()
+                .Concat(DropDowns).Concat(TrackBars).Concat(TextBoxes))
                 lobbyOptions.AddRange(setting.GetSpawnIniOptions());
 
             const string forcedOptionsSection = "ForcedSpawnIniOptions";
@@ -2843,6 +2879,12 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
             foreach (GameLobbyDropDown dropDown in DropDowns)
                 dropDown.ApplyMapCode(mapIni, GameMode);
+
+            foreach (GameLobbyTrackbar trackBar in TrackBars)
+                trackBar.ApplyMapCode(mapIni, GameMode);
+
+            foreach (GameLobbyTextBox textBox in TextBoxes)
+                textBox.ApplyMapCode(mapIni, GameMode);
 
             mapIni.MoveSectionToFirst("MultiplayerDialogSettings"); // Required by YR
 
@@ -3474,6 +3516,8 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
             var checkBoxListClone = new List<GameLobbyCheckBox>(CheckBoxes);
             var dropDownListClone = new List<GameLobbyDropDown>(DropDowns);
+            var trackBarListClone = new List<GameLobbyTrackbar>(TrackBars);
+            var textBoxListClone = new List<GameLobbyTextBox>(TextBoxes);
 
             ApplyForcedCheckBoxOptions(checkBoxListClone, GameMode.ForcedCheckBoxValues);
             ApplyForcedCheckBoxOptions(checkBoxListClone, Map.ForcedCheckBoxValues);
@@ -3481,11 +3525,32 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
             ApplyForcedDropDownOptions(dropDownListClone, GameMode.ForcedDropDownValues);
             ApplyForcedDropDownOptions(dropDownListClone, Map.ForcedDropDownValues);
 
+            // Trackbar and text box forced options carry integer values, so they
+            // share the ForcedDropDownValues lists with dropdowns; matching is
+            // done by control name.
+            ApplyForcedTrackBarOptions(trackBarListClone, GameMode.ForcedDropDownValues);
+            ApplyForcedTrackBarOptions(trackBarListClone, Map.ForcedDropDownValues);
+
+            ApplyForcedTextBoxOptions(textBoxListClone, GameMode.ForcedDropDownValues);
+            ApplyForcedTextBoxOptions(textBoxListClone, Map.ForcedDropDownValues);
+
             foreach (var chkBox in checkBoxListClone)
                 chkBox.Checked = chkBox.HostChecked;
 
             foreach (var dd in dropDownListClone)
                 dd.SelectedIndex = dd.HostSelectedIndex;
+
+            foreach (var trackBar in trackBarListClone)
+            {
+                trackBar.AllowChanges = true;
+                trackBar.Value = trackBar.HostValue;
+            }
+
+            foreach (var textBox in textBoxListClone)
+            {
+                textBox.AllowChanges = true;
+                textBox.Text = textBox.HostText;
+            }
 
             // Enable all sides by default
             foreach (var ddSide in ddPlayerSides)
@@ -3626,6 +3691,36 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                     dropDown.SelectedIndex = option.Value;
                     dropDown.AllowDropDown = false;
                     optionList.Remove(dropDown);
+                }
+            }
+        }
+
+        private void ApplyForcedTrackBarOptions(List<GameLobbyTrackbar> optionList,
+            List<KeyValuePair<string, int>> forcedOptions)
+        {
+            foreach (KeyValuePair<string, int> option in forcedOptions)
+            {
+                GameLobbyTrackbar trackBar = TrackBars.Find(tb => tb.Name == option.Key);
+                if (trackBar != null)
+                {
+                    trackBar.Value = option.Value;
+                    trackBar.AllowChanges = false;
+                    optionList.Remove(trackBar);
+                }
+            }
+        }
+
+        private void ApplyForcedTextBoxOptions(List<GameLobbyTextBox> optionList,
+            List<KeyValuePair<string, int>> forcedOptions)
+        {
+            foreach (KeyValuePair<string, int> option in forcedOptions)
+            {
+                GameLobbyTextBox textBox = TextBoxes.Find(tb => tb.Name == option.Key);
+                if (textBox != null)
+                {
+                    textBox.Value = option.Value;
+                    textBox.AllowChanges = false;
+                    optionList.Remove(textBox);
                 }
             }
         }
@@ -3835,6 +3930,17 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                     preset.AddDropDownCustomValue(dropDown.Name, dropDown.CustomValue);
             }
 
+            foreach (GameLobbyTrackbar trackBar in TrackBars)
+                preset.AddTrackbarValue(trackBar.Name, trackBar.Value);
+
+            foreach (GameLobbyTextBox textBox in TextBoxes)
+            {
+                // Only IntegerOnly text boxes can be stored in presets;
+                // the preset file format cannot safely store arbitrary text.
+                if (textBox.IntegerOnly)
+                    preset.AddTextBoxValue(textBox.Name, textBox.Value);
+            }
+
             GameOptionPresets.Instance.AddPreset(preset);
             return null;
         }
@@ -3877,6 +3983,28 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                 {
                     dropDown.CustomValue = kvp.Value;
                     dropDown.HostCustomValue = kvp.Value;
+                }
+            }
+
+            var trackBarValues = preset.GetTrackbarValues();
+            foreach (var kvp in trackBarValues)
+            {
+                GameLobbyTrackbar trackBar = TrackBars.Find(t => t.Name == kvp.Key);
+                if (trackBar != null && trackBar.AllowChanges)
+                {
+                    trackBar.Value = kvp.Value;
+                    trackBar.HostValue = kvp.Value;
+                }
+            }
+
+            var textBoxValues = preset.GetTextBoxValues();
+            foreach (var kvp in textBoxValues)
+            {
+                GameLobbyTextBox textBox = TextBoxes.Find(t => t.Name == kvp.Key);
+                if (textBox != null && textBox.AllowChanges)
+                {
+                    textBox.Value = kvp.Value;
+                    textBox.HostText = textBox.Text;
                 }
             }
 

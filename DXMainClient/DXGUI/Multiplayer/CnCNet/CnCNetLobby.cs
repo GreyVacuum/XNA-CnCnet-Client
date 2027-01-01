@@ -501,7 +501,19 @@ namespace DTAClient.DXGUI.Multiplayer.CnCNet
                 if (filterValue == null)
                     continue;
 
-                if (game.BroadcastedGameOptionValues[i] != filterValue.Value)
+                int optionValue = game.BroadcastedGameOptionValues[i];
+
+                // Track bars and text box filters use All / On / Off semantics:
+                // "On" matches any non-zero value instead of an exact match.
+                if (broadcastableSettings[i] is GameLobbyTrackbar or GameLobbyTextBox)
+                {
+                    if ((filterValue.Value != 0) != (optionValue != 0))
+                        return false;
+
+                    continue;
+                }
+
+                if (optionValue != filterValue.Value)
                     return false;
             }
 
@@ -1727,12 +1739,27 @@ namespace DTAClient.DXGUI.Multiplayer.CnCNet
                             int count = Math.Min(allValueStrings.Length - packedCheckboxCount, dropdownCount);
                             for (int i = 0; i < count; i++)
                                 gameOptionValues[checkboxCount + i] = int.Parse(allValueStrings[packedCheckboxCount + i]);
+                        }
 
+                        // trackbar and text box values
+                        int trackBarCount = gameLobby.TrackBars.Count(tb => tb.BroadcastToLobby);
+                        int textBoxCount = gameLobby.TextBoxes.Count(tb => tb.BroadcastToLobby);
+                        int valueStart = packedCheckboxCount + dropdownCount;
+                        int valueCount = trackBarCount + textBoxCount;
+                        if (valueCount > 0)
+                        {
+                            int count = Math.Min(allValueStrings.Length - valueStart, valueCount);
+                            for (int i = 0; i < count; i++)
+                                gameOptionValues[checkboxCount + dropdownCount + i] = int.Parse(allValueStrings[valueStart + i]);
+                        }
+
+                        if (dropdownCount > 0)
+                        {
                             // Trailing fields (optional): base64 display text of each
                             // broadcast drop-down's current selection. Sent by newer
                             // hosts so custom (InputBox) values can be shown; ignored
                             // when absent (older hosts / plain selections).
-                            int textStart = packedCheckboxCount + dropdownCount;
+                            int textStart = valueStart + trackBarCount + textBoxCount;
                             if (allValueStrings.Length > textStart)
                             {
                                 int textCount = Math.Min(allValueStrings.Length - textStart, dropdownCount);

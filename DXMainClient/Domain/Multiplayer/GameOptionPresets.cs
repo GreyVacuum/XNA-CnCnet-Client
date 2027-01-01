@@ -36,6 +36,8 @@ namespace DTAClient.Domain.Multiplayer
         private Dictionary<string, bool> checkBoxValues = new Dictionary<string, bool>();
         private Dictionary<string, int> dropDownValues = new Dictionary<string, int>();
         private Dictionary<string, string> dropDownCustomValues = new Dictionary<string, string>();
+        private Dictionary<string, int> trackbarValues = new Dictionary<string, int>();
+        private Dictionary<string, int> textBoxValues = new Dictionary<string, int>();
 
         private void AddValues<T>(IniSection section, string keyName, Dictionary<string, T> dictionary, Converter<string, T> converter)
         {
@@ -70,9 +72,25 @@ namespace DTAClient.Domain.Multiplayer
             dropDownCustomValues.Add(dropDownName, customValue);
         }
 
+        public void AddTrackbarValue(string trackbarName, int value)
+        {
+            trackbarValues.Add(trackbarName, value);
+        }
+
+        /// <summary>
+        /// Adds a text box value. Only intended for IntegerOnly text boxes,
+        /// because the preset file format cannot safely store arbitrary text.
+        /// </summary>
+        public void AddTextBoxValue(string textBoxName, int value)
+        {
+            textBoxValues.Add(textBoxName, value);
+        }
+
         public Dictionary<string, bool> GetCheckBoxValues() => new Dictionary<string, bool>(checkBoxValues);
         public Dictionary<string, int> GetDropDownValues() => new Dictionary<string, int>(dropDownValues);
         public Dictionary<string, string> GetDropDownCustomValues() => new Dictionary<string, string>(dropDownCustomValues);
+        public Dictionary<string, int> GetTrackbarValues() => new Dictionary<string, int>(trackbarValues);
+        public Dictionary<string, int> GetTextBoxValues() => new Dictionary<string, int>(textBoxValues);
 
         public void Read(IniSection section)
         {
@@ -84,6 +102,8 @@ namespace DTAClient.Domain.Multiplayer
             AddValues(section, "CheckBoxValues", checkBoxValues, s => s == "1");
             AddValues(section, "DropDownValues", dropDownValues, s => Conversions.IntFromString(s, 0));
             AddValues(section, "DropDownCustomValues", dropDownCustomValues, s => s);
+            AddValues(section, "TrackbarValues", trackbarValues, s => Conversions.IntFromString(s, 0));
+            AddValues(section, "TextBoxValues", textBoxValues, s => Conversions.IntFromString(s, 0));
         }
 
         public void Write(IniSection section)
@@ -94,6 +114,10 @@ namespace DTAClient.Domain.Multiplayer
                 dropDownValues.Select(s => $"{s.Key}:{s.Value.ToString()}")));
             section.SetStringValue("DropDownCustomValues", string.Join(",",
                 dropDownCustomValues.Select(s => $"{s.Key}:{s.Value}")));
+            section.SetStringValue("TrackbarValues", string.Join(",",
+                trackbarValues.Select(s => $"{s.Key}:{s.Value.ToString()}")));
+            section.SetStringValue("TextBoxValues", string.Join(",",
+                textBoxValues.Select(s => $"{s.Key}:{s.Value.ToString()}")));
         }
     }
 
