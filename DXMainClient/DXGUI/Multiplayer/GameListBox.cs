@@ -315,6 +315,36 @@ namespace DTAClient.DXGUI.Multiplayer
                         }
                     }
                 }
+                else if (setting is GameLobbyTrackbar trackBar && trackBar.ShowInGameList)
+                {
+                    string iconName = value != 0 ? trackBar.EnabledIcon : trackBar.DisabledIcon;
+                    if (string.IsNullOrEmpty(iconName))
+                        continue;
+
+                    Texture2D icon = AssetLoader.LoadTexture(iconName);
+                    if (icon != null)
+                    {
+                        if (trackBar.ShowInGameListOnRight)
+                            rightIcons.Add(icon);
+                        else
+                            leftIcons.Add(icon);
+                    }
+                }
+                else if (setting is GameLobbyTextBox textBox && textBox.ShowInGameList)
+                {
+                    string iconName = value != 0 ? textBox.EnabledIcon : textBox.DisabledIcon;
+                    if (string.IsNullOrEmpty(iconName))
+                        continue;
+
+                    Texture2D icon = AssetLoader.LoadTexture(iconName);
+                    if (icon != null)
+                    {
+                        if (textBox.ShowInGameListOnRight)
+                            rightIcons.Add(icon);
+                        else
+                            leftIcons.Add(icon);
+                    }
+                }
             }
 
             return (leftIcons, rightIcons);

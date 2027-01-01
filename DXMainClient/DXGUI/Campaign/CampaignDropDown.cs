@@ -39,6 +39,15 @@ public class CampaignDropDown : GameSessionDropDown
 
     protected override void ParseControlINIAttribute(IniFile iniFile, string key, string value)
     {
+        // SpawnWriteCustom / SpawnWriteCustomN：将 SpawnIni 条目写入 spawnmap.ini（map code），
+        // 战役模式下必须开启 CopyMissionsToSpawnmapINI 才会生成 spawnmap.ini
+        if (key.StartsWith("SpawnWriteCustom") && Conversions.BooleanFromString(value, false) &&
+            !ClientConfiguration.Instance.CopyMissionsToSpawnmapINI)
+        {
+            throw new Exception($"Campaign settings can't affect map code if {nameof(ClientConfiguration.Instance.CopyMissionsToSpawnmapINI)} is disabled!\n\n"
+                + $"Offending setting control: {Name}");
+        }
+
         if (key == "DataWriteMode" && value.ToUpper() == "MAPCODE" && !ClientConfiguration.Instance.CopyMissionsToSpawnmapINI)
         {
             throw new Exception($"Campaign settings can't affect map code if {nameof(ClientConfiguration.Instance.CopyMissionsToSpawnmapINI)} is disabled!\n\n"

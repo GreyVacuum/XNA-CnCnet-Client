@@ -1007,6 +1007,12 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                     checkBox.Checked = checkBox.UserChecked;
                 }
 
+                foreach (GameLobbyTrackbar trackBar in TrackBars)
+                    trackBar.AllowChanges = true;
+
+                foreach (GameLobbyTextBox textBox in TextBoxes)
+                    textBox.AllowChanges = true;
+
                 GenerateGameID();
             }
             else
@@ -1025,6 +1031,12 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
                 foreach (GameLobbyCheckBox checkBox in CheckBoxes)
                     checkBox.AllowChanges = false;
+
+                foreach (GameLobbyTrackbar trackBar in TrackBars)
+                    trackBar.AllowChanges = false;
+
+                foreach (GameLobbyTextBox textBox in TextBoxes)
+                    textBox.AllowChanges = false;
             }
 
             LoadDefaultGameModeMap();

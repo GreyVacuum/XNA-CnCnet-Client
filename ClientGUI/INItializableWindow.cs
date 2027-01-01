@@ -151,6 +151,20 @@ namespace ClientGUI
                     ReadINIForControl(control);
                     // Initialize the newly created control now that its subtree is built.
                     control.Initialize();
+
+                    // Composite controls (e.g. XNAClientScrollPanel, MapPreviewBox) mount
+                    // their sub-controls without initializing them, expecting the INI system
+                    // to initialize the sub-controls (same as the $CC handling in
+                    // ReadINIForControl). Without this, a composite control declared as an
+                    // extra control would be left with uninitialized sub-controls.
+                    if (control is ICompositeControl composite)
+                    {
+                        foreach (var sc in composite.SubControls)
+                        {
+                            ReadINIForControl(sc);
+                            sc.Initialize();
+                        }
+                    }
                 }
             }
         }

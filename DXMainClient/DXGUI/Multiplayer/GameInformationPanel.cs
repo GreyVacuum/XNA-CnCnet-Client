@@ -390,6 +390,54 @@ namespace DTAClient.DXGUI.Multiplayer
 
                     broadcastDropdownOrdinal++;
                 }
+                else if (setting is GameLobbyTrackbar trackBar && trackBar.ShowInGameInformationPanel)
+                {
+                    bool isEnabled = value != 0;
+                    string iconName = isEnabled ? trackBar.EnabledIcon : trackBar.DisabledIcon;
+                    if (!string.IsNullOrEmpty(iconName))
+                    {
+                        Texture2D icon = AssetLoader.LoadTexture(iconName);
+                        if (icon != null)
+                        {
+                            if (trackBar.ShowInGameInformationPanelAsIconOnly)
+                            {
+                                // Show icon only
+                                optionIconsOnly.Add((icon, trackBar.SortOrder));
+                            }
+                            else
+                            {
+                                // Show with text
+                                string tbName = !string.IsNullOrEmpty(trackBar.OptionName) ? trackBar.OptionName : trackBar.Name;
+                                string text = $"{tbName}: {value}";
+                                optionIconsWithText.Add((icon, text, trackBar.SortOrder));
+                            }
+                        }
+                    }
+                }
+                else if (setting is GameLobbyTextBox textBox && textBox.ShowInGameInformationPanel)
+                {
+                    bool isEnabled = value != 0;
+                    string iconName = isEnabled ? textBox.EnabledIcon : textBox.DisabledIcon;
+                    if (!string.IsNullOrEmpty(iconName))
+                    {
+                        Texture2D icon = AssetLoader.LoadTexture(iconName);
+                        if (icon != null)
+                        {
+                            if (textBox.ShowInGameInformationPanelAsIconOnly)
+                            {
+                                // Show icon only
+                                optionIconsOnly.Add((icon, textBox.SortOrder));
+                            }
+                            else
+                            {
+                                // Show with text
+                                string tbName = !string.IsNullOrEmpty(textBox.OptionName) ? textBox.OptionName : textBox.Name;
+                                string text = $"{tbName}: {value}";
+                                optionIconsWithText.Add((icon, text, textBox.SortOrder));
+                            }
+                        }
+                    }
+                }
             }
 
             if (optionIconsWithText.Count == 0 && optionIconsOnly.Count == 0)

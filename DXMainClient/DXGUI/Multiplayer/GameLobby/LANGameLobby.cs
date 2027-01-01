@@ -826,6 +826,16 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
                 sb.Append(dd.SelectedIndex);
             }
 
+            foreach (GameLobbyTrackbar trackBar in TrackBars)
+            {
+                sb.Append(trackBar.Value);
+            }
+
+            foreach (GameLobbyTextBox textBox in TextBoxes)
+            {
+                sb.Append(textBox.Value);
+            }
+
             sb.Append(RandomSeed);
             sb.Append(Map?.SHA1 ?? string.Empty);
             sb.Append(GameMode?.Name ?? string.Empty);
@@ -1425,6 +1435,50 @@ namespace DTAClient.DXGUI.Multiplayer.GameLobby
 
                     AddNotice(string.Format("The game host has set {0} to {1}".L10N("Client:Main:HostSetOption"), ddName, dd.SelectedItem.Text));
                 }
+            }
+
+            int trackBarStartIndex = CheckBoxes.Count + DropDowns.Count;
+
+            for (int i = 0; i < TrackBars.Count; i++)
+            {
+                int value = Conversions.IntFromString(parts[trackBarStartIndex + i], -1);
+                if (value < 0)
+                    return;
+
+                GameLobbyTrackbar trackBar = TrackBars[i];
+
+                if (trackBar.Value != value)
+                {
+                    string tbName = trackBar.OptionName;
+                    if (string.IsNullOrEmpty(tbName))
+                        tbName = trackBar.Name;
+
+                    AddNotice(string.Format("The game host has set {0} to {1}".L10N("Client:Main:HostSetOption"), tbName, value));
+                }
+
+                trackBar.Value = value;
+            }
+
+            int textBoxStartIndex = trackBarStartIndex + TrackBars.Count;
+
+            for (int i = 0; i < TextBoxes.Count; i++)
+            {
+                int value = Conversions.IntFromString(parts[textBoxStartIndex + i], -1);
+                if (value < 0)
+                    return;
+
+                GameLobbyTextBox textBox = TextBoxes[i];
+
+                if (textBox.Value != value)
+                {
+                    string tbName = textBox.OptionName;
+                    if (string.IsNullOrEmpty(tbName))
+                        tbName = textBox.Name;
+
+                    AddNotice(string.Format("The game host has set {0} to {1}".L10N("Client:Main:HostSetOption"), tbName, value));
+                }
+
+                textBox.Value = value;
             }
 
             if (GameMode != null && GameMode.UseDifficultyDropDown == true && ddDifficulty != null)
