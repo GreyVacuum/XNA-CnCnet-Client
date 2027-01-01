@@ -1223,6 +1223,142 @@ Online sync of custom (InputBox) values (no extra INI keys needed; host and clie
 - Lobby observers (players who have not joined the room): the option row shown in the game list / information panel comes from the host's periodic lobby `GAME` broadcast (roughly every 30 seconds by default; after the host changes an option it is accelerated to refresh within about 10 seconds). That broadcast carries each broadcastable dropdown's current display text in the trailing fields of the options CSV (base64-encoded; only non-empty for custom slots). Older clients and regular selections are unaffected (they fall back to the observer's local item text).
 - Dependencies: for a dropdown to appear in the lobby game row, information panel or filters it needs `BroadcastToLobby=true` and icons per the icon priority in the `GameSessionDropDown` section; in-room sync does not depend on `BroadcastToLobby`.
 
+#### [GameSessionTrackbar](https://github.com/CnCNet/xna-cncnet-client/blob/develop/DXMainClient/DXGUI/Generic/GameSessionTrackbar.cs)
+
+_(inherits [XNATrackbar](#xnatrackbar))_
+
+Game option trackbar (slider) for the game lobby or campaign. Writes the trackbar value (plus an optional offset) into the spawn INI. `MinValue`, `MaxValue`, `Value` and `ClickSound` are inherited from `XNATrackbar`; the `Value` key is additionally recorded as the default value.
+
+```ini
+[SOMEGAMESESSIONTRACKBAR]                  ; GameSessionTrackbar
+OptionName=                                ; string,  display name for this option.
+DefaultValue=                              ; integer, default (and initial) trackbar value.
+SpawnIniOption=                            ; string,  spawn INI option the trackbar value is written to.
+SpawnIniProject=Settings                   ; string,  spawn INI section the option is written to. Default `Settings`.
+SpawnIniValueOffset=0                      ; integer, written value = trackbar value + offset. Default `0`.
+SpawnWriteCustom=false                     ; boolean, writes the option to the map INI (spawnmap.ini) instead of spawn.ini.
+DataWriteMode=INDEX                        ; enum (INDEX | BOOLEAN | STRING | MAPCODE), how the value is written:
+                                           ;          INDEX - the trackbar value plus `SpawnIniValueOffset`,
+                                           ;          BOOLEAN - `1` when the value is not zero, otherwise `0`,
+                                           ;          STRING - the raw trackbar value as text,
+                                           ;          MAPCODE - no value is written; the INI file referenced by
+                                           ;          `CustomIniPath` is applied instead while the value is not zero.
+CustomIniPath=                             ; string,  INI file (relative to the game root) applied to spawnmap.ini
+                                           ;          while the trackbar value is not zero (or to spawn.ini when
+                                           ;          `CustomWriteSpawn` is set). Works regardless of `DataWriteMode`,
+                                           ;          like `GameSessionCheckBox`.
+CustomWriteSpawn=false                     ; boolean, applies `CustomIniPath` to spawn.ini instead of spawnmap.ini.
+MapCodeModePath=                           ; string,  base directory prefix for `CustomIniPath`.
+Step=1                                     ; integer, value change applied per mouse wheel step. Default `1`.
+ShowTicks=false                            ; boolean, draw tick marks on the track. Purely visual - the number
+                                           ;          of selectable positions is still MaxValue - MinValue + 1.
+TickInterval=1                             ; integer, draw one tick every N values. Default `1`.
+ShowValueLabel=false                       ; boolean, display the current value in a label below the trackbar
+                                           ;          (reserve about 16px of space below the control).
+ValueFormat={0}                            ; string,  format string for the value label ({0} = the value).
+BroadcastToLobby=false                     ; boolean, include this trackbar in the GAME broadcast to the CnCNet lobby.
+ShowInGameList=false                       ; boolean, show an icon for this trackbar in the game list.
+ShowInGameListOnRight=false                ; boolean, show the game list icon on the right side. Only applies if
+                                           ;          `ShowInGameList` is set.
+ShowInGameInformationPanel=false           ; boolean, show this trackbar in the game information panel.
+ShowInGameInformationPanelAsIconOnly=false ; boolean, show only the icon in the information panel; otherwise the
+                                           ;          icon is shown together with the option name and value.
+EnabledIcon=                               ; string,  icon shown when the trackbar value is not zero.
+DisabledIcon=                              ; string,  icon shown when the trackbar value is zero.
+SortOrder=0                                ; integer, sort order of the icon in the game list and information
+                                           ;          panel. Lower values appear first. Default `0`.
+ShowInFilters=false                        ; boolean, offer an All / On / Off filter for this trackbar in the
+                                           ;          game list filter window ("On" matches any non-zero value).
+```
+
+While the trackbar is locked (`AllowChanges` is false, e.g. in a multiplayer lobby where the local player is not the host), dragging, clicking and mouse wheel input are ignored. Track bar values can be forced per map or game mode via the `[ForcedOptions]` section in `MPMaps.ini` / `GameOptions.ini` (integer value matched by control name; the control is locked).
+
+#### [CampaignTrackbar](https://github.com/CnCNet/xna-cncnet-client/blob/develop/DXMainClient/DXGUI/Campaign/CampaignTrackbar.cs)
+
+_(inherits [GameSessionTrackbar](#gamesessiontrackbar))_
+
+Use this control type for campaign trackbars in `CampaignSelector.ini`. Inherits all properties from `GameSessionTrackbar`. Values are persisted to the `[GameOptions]` section of the campaign settings INI (key = control name). `SpawnWriteCustom`, `DataWriteMode=MAPCODE` and `CustomIniPath` throw an exception on campaign trackbars when `CopyMissionsToSpawnmapINI` is disabled in `ClientDefinitions.ini`.
+
+```ini
+[SOMECAMPAIGNTRACKBAR]                 ; CampaignTrackbar
+ResetToDefaultOnGameExit=false         ; boolean, reset the trackbar to its default value when the game exits.
+```
+
+#### [GameLobbyTrackbar](https://github.com/CnCNet/xna-cncnet-client/blob/develop/DXMainClient/DXGUI/Multiplayer/GameLobby/GameLobbyTrackbar.cs)
+
+_(inherits [GameSessionTrackbar](#gamesessiontrackbar))_
+
+Use this control type for game lobby trackbars in `GameLobbyBase.ini`. Inherits all properties from `GameSessionTrackbar`. In multiplayer lobbies only the host can change the value; every host change is broadcast to room members (full settings message) and shown to observers via the game list / information panel with a "The game host has set {0} to {1}" notice. Trackbar values are saved in and loaded from game option presets (`TrackbarValues` entry in `GameOptionsPresets.ini`) and are restored from the host-defined value when the map changes. Trackbars can also be forced by maps and game modes via the `ForcedOptions` section (integer value, matched by control name; the control is locked while forced).
+
+#### [GameSessionTextBox](https://github.com/CnCNet/xna-cncnet-client/blob/develop/DXMainClient/DXGUI/Generic/GameSessionTextBox.cs)
+
+_(inherits [XNATextBox](#xnatextbox))_
+
+Game option text box for the game lobby or campaign. Writes the entered text (or the parsed integer value when `IntegerOnly` is set) into the spawn INI.
+
+```ini
+[SOMEGAMESESSIONTEXTBOX]                   ; GameSessionTextBox
+OptionName=                                ; string,  display name for this option.
+DefaultValue=                              ; string,  default (and initial) text. The `Text` key is also recorded
+                                           ;          as the default text.
+SpawnIniOption=                            ; string,  spawn INI option the value is written to.
+SpawnIniProject=Settings                   ; string,  spawn INI section the option is written to. Default `Settings`.
+SpawnIniValueCheck=false                   ; boolean, when `true` an empty value is not written.
+SpawnWriteCustom=false                     ; boolean, writes the option to the map INI (spawnmap.ini) instead of spawn.ini.
+DataWriteMode=STRING                       ; enum (STRING | INDEX | BOOLEAN | MAPCODE), how the value is written:
+                                           ;          STRING - the entered text,
+                                           ;          INDEX - the parsed integer value,
+                                           ;          BOOLEAN - `1` when the value is not zero, otherwise `0`,
+                                           ;          MAPCODE - no value is written; the INI file referenced by
+                                           ;          `CustomIniPath` is applied instead while the text is not empty.
+                                           ;          When `IntegerOnly` is set and `DataWriteMode` is not specified,
+                                           ;          `INDEX` is used automatically.
+IntegerOnly=false                          ; boolean, restricts input to integer values.
+MinValue=0                                 ; integer, minimum value used with `IntegerOnly` (written values are
+                                           ;          clamped to the range). Default `0`.
+MaxValue=100                               ; integer, maximum value used with `IntegerOnly`. Default `100`.
+BroadcastToLobby=false                     ; boolean, include this text box in the GAME broadcast to the CnCNet
+                                           ;          lobby. Requires `IntegerOnly` (the value is synced as an
+                                           ;          integer).
+CustomIniPath=                             ; string,  INI file (relative to the game root) applied to spawnmap.ini
+                                           ;          while the text is not empty (or to spawn.ini when
+                                           ;          `CustomWriteSpawn` is set). Works regardless of
+                                           ;          `DataWriteMode`, like `GameSessionCheckBox`.
+CustomWriteSpawn=false                     ; boolean, applies `CustomIniPath` to spawn.ini instead of spawnmap.ini.
+MapCodeModePath=                           ; string,  base directory prefix for `CustomIniPath`.
+MaximumTextLength=                         ; inherited from `XNATextBox`.
+ShowInGameList=false                       ; boolean, show an icon for this text box in the game list. The icon is
+                                           ;          selected by the parsed value (`EnabledIcon` when not zero,
+                                           ;          `DisabledIcon` when zero), same as `GameSessionTrackbar`.
+ShowInGameListOnRight=false                ; boolean, show the game list icon on the right side.
+ShowInGameInformationPanel=false           ; boolean, show this text box in the game information panel.
+ShowInGameInformationPanelAsIconOnly=false ; boolean, show only the icon in the information panel.
+EnabledIcon=                               ; string,  icon shown when the parsed value is not zero.
+DisabledIcon=                              ; string,  icon shown when the parsed value is zero.
+SortOrder=0                                ; integer, sort order of the icon. Lower values appear first.
+ShowInFilters=false                        ; boolean, offer an All / On / Off filter for this text box in the
+                                           ;          game list filter window ("On" matches any non-zero value).
+```
+
+Integer input validation (sign, digits, leading zeroes) is applied while typing; the min/max range is enforced on the written value, not while typing. Text box values can be forced per map or game mode via the `[ForcedOptions]` section in `MPMaps.ini` / `GameOptions.ini` (integer value matched by control name; the control is locked).
+
+#### [CampaignTextBox](https://github.com/CnCNet/xna-cncnet-client/blob/develop/DXMainClient/DXGUI/Campaign/CampaignTextBox.cs)
+
+_(inherits [GameSessionTextBox](#gamesessiontextbox))_
+
+Use this control type for campaign text boxes in `CampaignSelector.ini`. Inherits all properties from `GameSessionTextBox`. The entered text is persisted to the `[GameOptions]` section of the campaign settings INI (key = control name). `SpawnWriteCustom`, `DataWriteMode=MAPCODE` and `CustomIniPath` throw an exception on campaign text boxes when `CopyMissionsToSpawnmapINI` is disabled in `ClientDefinitions.ini`. Free text (without `IntegerOnly`) is allowed because campaign settings are not synchronized between players.
+
+```ini
+[SOMECAMPAIGNTEXTBOX]                  ; CampaignTextBox
+ResetToDefaultOnGameExit=false         ; boolean, reset the text box to its default text when the game exits.
+```
+
+#### [GameLobbyTextBox](https://github.com/CnCNet/xna-cncnet-client/blob/develop/DXMainClient/DXGUI/Multiplayer/GameLobby/GameLobbyTextBox.cs)
+
+_(inherits [GameSessionTextBox](#gamesessiontextbox))_
+
+Use this control type for game lobby text boxes in `GameLobbyBase.ini`. Inherits all properties from `GameSessionTextBox`. Inside multiplayer lobbies `IntegerOnly=true` is mandatory (the value is synchronized between players as an integer); a configuration without it throws an exception at startup. In skirmish lobbies free text is allowed. Only the host can edit the value in multiplayer lobbies; only `IntegerOnly` text boxes are saved in game option presets (`TextBoxValues` entry in `GameOptionsPresets.ini`).
+
 ### XNAOptionsPanel Controls
 
 The following controls are only available as children of `XNAOptionsPanel` and derived controls. They persist their state to the client's settings INI (`SettingsFile`, default `Settings.ini`).
@@ -1325,6 +1461,39 @@ CopyFilePath=                        ; string,  base source path (relative to th
                                      ;          every `ItemXFileN` entry (all items share the same base). Default: none.
 PasteFilePath=                       ; string,  base destination path (relative to the game root) prepended to the
                                      ;          destination of every `ItemXFileN` entry. Default: none.
+```
+
+#### [SettingTrackbar](https://github.com/CnCNet/xna-cncnet-client/blob/develop/ClientGUI/Settings/SettingTrackbar.cs)
+
+_(inherits [XNATrackbar](#xnatrackbar))_
+
+Trackbar for setting integer values in the user settings INI.
+
+```ini
+[SOMESETTINGTRACKBAR]            ; SettingTrackbar
+DefaultValue=0                   ; integer, default trackbar value; applied as the initial value.
+SettingSection=CustomSettings    ; string,  section of the settings INI the setting is saved to. Default `CustomSettings`.
+SettingKey=                      ; string,  key of the settings INI the setting is saved to. Defaults to
+                                 ;          `CONTROLNAME_Value`.
+RestartRequired=false            ; boolean, whether applying this setting requires a client restart.
+ResetToDefaultOnGameExit=false   ; boolean, reset the setting to its default value when the game exits.
+```
+
+#### [SettingTextBox](https://github.com/CnCNet/xna-cncnet-client/blob/develop/ClientGUI/Settings/SettingTextBox.cs)
+
+_(inherits [XNATextBox](#xnatextbox))_
+
+Text box for setting string values in the user settings INI.
+
+```ini
+[SOMESETTINGTEXTBOX]             ; SettingTextBox
+DefaultValue=                    ; string,  default text; applied as the initial text.
+MaximumTextLength=               ; inherited from `XNATextBox`.
+SettingSection=CustomSettings    ; string,  section of the settings INI the setting is saved to. Default `CustomSettings`.
+SettingKey=                      ; string,  key of the settings INI the setting is saved to. Defaults to
+                                 ;          `CONTROLNAME_Value`.
+RestartRequired=false            ; boolean, whether applying this setting requires a client restart.
+ResetToDefaultOnGameExit=false   ; boolean, reset the setting to its default text when the game exits.
 ```
 
 #### Appendix: File Operation Options
@@ -2525,6 +2694,10 @@ Height=0                              ; integer, (non-isometric) map height.
 
 [ForcedOptions]
 ; Keys become forced checkbox/dropdown values (fixed section name).
+; Integer values also force game lobby trackbars and text boxes (matched by
+; control name): the value is applied to `GameLobbyTrackbar.Value` /
+; `GameLobbyTextBox.Value` and the control is locked. Boolean values only
+; apply to checkboxes.
 
 [ForcedSpawnIniOptions]
 ; Keys are written to spawn.ini (fixed section name).
@@ -2695,6 +2868,9 @@ AnotherOption=value
 CheckBoxValues=chkCrates:1,chkShortGame:1    ; comma-separated `controlName:value` pairs (0 = unchecked, 1 = checked).
 DropDownValues=ddTechLevel:7,ddStartingCredits:5 ; comma-separated `controlName:index` pairs (selected option index).
 DropDownCustomValues=ddTechLevel:100|200,ddStartingCredits: ; comma-separated `controlName:value` pairs (custom values).
+TrackbarValues=trbMyOption:5000              ; comma-separated `controlName:value` pairs (trackbar value).
+TextBoxValues=tbMyOption:100                 ; comma-separated `controlName:value` pairs (parsed integer value;
+                                             ;          only `IntegerOnly` text boxes are stored in presets).
 ```
 
 ### GameCollectionConfig.ini

@@ -1282,6 +1282,136 @@ _（继承自 [GameSessionDropDown](#gamesessiondropdown)）_
 - 大厅观察者（未加入房间）：房间行与信息面板显示的选项来自 host 周期性发送的大厅 `GAME` 广播（默认约每 30 秒一次；host 修改选项后会加速至约 10 秒内刷新）。该广播在选项 CSV 的尾部携带每个可广播下拉框的当前显示文本（base64 编码；仅自定义槽位非空）。旧版本客户端/普通选项不受影响（回退为观察者本地项文本）。
 - 依赖关系：要让下拉框出现在大厅房间行、信息面板或过滤器中，必须 `BroadcastToLobby=true` 且按上节图标优先级配置图标；房间内同步不受 `BroadcastToLobby` 影响。
 
+#### [GameSessionTrackbar](https://github.com/CnCNet/xna-cncnet-client/blob/develop/DXMainClient/DXGUI/Generic/GameSessionTrackbar.cs)
+
+_（继承自 [XNATrackbar](#xnatrackbar)）_
+
+游戏大厅/战役用的滑动条游戏选项。将滑动条的值（可加偏移）写入 spawn INI。`MinValue`、`MaxValue`、`Value`、`ClickSound` 继承自 `XNATrackbar`；`Value` 键还会被记录为默认值。
+
+```ini
+[SOMEGAMESESSIONTRACKBAR]                  ; GameSessionTrackbar
+OptionName=                                ; string,  选项显示名称。
+DefaultValue=                              ; integer, 默认（初始）滑动条值。
+SpawnIniOption=                            ; string,  滑动条值写入的 spawn INI 键名。
+SpawnIniProject=Settings                   ; string,  写入的 spawn INI 段名。默认 `Settings`。
+SpawnIniValueOffset=0                      ; integer, 实际写入值 = 滑动条值 + 偏移。默认 `0`。
+SpawnWriteCustom=false                     ; boolean, 为 true 时写入地图 INI（spawnmap.ini）而非 spawn.ini。
+DataWriteMode=INDEX                        ; enum (INDEX | BOOLEAN | STRING | MAPCODE)，值的写入形式：
+                                           ;          INDEX - 滑动条值加 `SpawnIniValueOffset`，
+                                           ;          BOOLEAN - 值非零写 `1`，否则写 `0`，
+                                           ;          STRING - 滑动条值原样作为文本，
+                                           ;          MAPCODE - 不写值；滑动条值非零期间改为应用
+                                           ;          `CustomIniPath` 指向的 INI 文件。
+CustomIniPath=                             ; string,  相对游戏根目录的 INI 文件，滑动条值非零时应用到
+                                           ;          spawnmap.ini（配置 `CustomWriteSpawn` 时应用到
+                                           ;          spawn.ini）。与 `DataWriteMode` 无关，行为与
+                                           ;          `GameSessionCheckBox` 一致。
+CustomWriteSpawn=false                     ; boolean, 将 `CustomIniPath` 应用到 spawn.ini 而非 spawnmap.ini。
+MapCodeModePath=                           ; string,  `CustomIniPath` 的基础目录前缀。
+Step=1                                     ; integer, 每次滚轮滚动改变的值。默认 `1`。
+ShowTicks=false                            ; boolean, 在轨道上绘制刻度线。纯视觉效果 - 可停留位置数仍由
+                                           ;          MaxValue - MinValue + 1 决定。
+TickInterval=1                             ; integer, 每隔 N 个值绘制一个刻度。默认 `1`。
+ShowValueLabel=false                       ; boolean, 在滑动条下方以标签显示当前值（请在控件下方预留约 16px 空间）。
+ValueFormat={0}                            ; string,  数值标签的格式字符串（{0} = 当前值）。
+BroadcastToLobby=false                     ; boolean, 将此滑动条纳入发往 CnCNet 大厅的 GAME 广播。
+ShowInGameList=false                       ; boolean, 在游戏列表中显示此滑动条的图标。
+ShowInGameListOnRight=false                ; boolean, 图标显示在房间行右侧。仅 `ShowInGameList` 生效时有效。
+ShowInGameInformationPanel=false           ; boolean, 在信息面板中显示此滑动条。
+ShowInGameInformationPanelAsIconOnly=false ; boolean, 信息面板仅显示图标；否则图标连同选项名与值一起显示。
+EnabledIcon=                               ; string,  滑动条值非零时显示的图标。
+DisabledIcon=                              ; string,  滑动条值为零时显示的图标。
+SortOrder=0                                ; integer, 图标在游戏列表与信息面板中的排序，值越小越靠前。默认 `0`。
+ShowInFilters=false                        ; boolean, 在游戏列表过滤器窗口中为该滑动条提供"全部/开启/关闭"筛选
+                                           ;          （"开启"匹配任意非零值）。
+```
+
+滑动条被锁定时（`AllowChanges` 为 false，例如多人大厅中本机玩家不是主机），拖动、点击与滚轮输入均被忽略。滑动条值可通过 `MPMaps.ini` / `GameOptions.ini` 的 `[ForcedOptions]` 段按地图或游戏模式强制（整数值按控件名匹配；强制后控件锁定）。
+
+#### [CampaignTrackbar](https://github.com/CnCNet/xna-cncnet-client/blob/develop/DXMainClient/DXGUI/Campaign/CampaignTrackbar.cs)
+
+_（继承自 [GameSessionTrackbar](#gamesessiontrackbar)）_
+
+在 `CampaignSelector.ini` 中为战役滑动条使用此控件类型。继承 `GameSessionTrackbar` 的全部属性。值持久化到战役设置 INI 的 `[GameOptions]` 段（键名 = 控件名）。`SpawnWriteCustom`、`DataWriteMode=MAPCODE` 与 `CustomIniPath` 在 `ClientDefinitions.ini` 中 `CopyMissionsToSpawnmapINI` 被禁用时会在战役滑动条上抛出异常。
+
+```ini
+[SOMECAMPAIGNTRACKBAR]                 ; CampaignTrackbar
+ResetToDefaultOnGameExit=false         ; boolean, 游戏退出时将滑动条重置为默认值。
+```
+
+#### [GameLobbyTrackbar](https://github.com/CnCNet/xna-cncnet-client/blob/develop/DXMainClient/DXGUI/Multiplayer/GameLobby/GameLobbyTrackbar.cs)
+
+_（继承自 [GameSessionTrackbar](#gamesessiontrackbar)）_
+
+在 `GameLobbyBase.ini` 中为游戏大厅滑动条使用此控件类型。继承 `GameSessionTrackbar` 的全部属性。多人大厅中仅主机可修改值；主机每次修改都会广播给房间成员（全量设置消息），观察者通过游戏列表/信息面板看到并收到"游戏主机已将 {0} 设为 {1}"提示。滑动条值可保存到并从游戏选项预设加载（`GameOptionsPresets.ini` 的 `TrackbarValues` 条目），换图时从主机定义值恢复。
+
+#### [GameSessionTextBox](https://github.com/CnCNet/xna-cncnet-client/blob/develop/DXMainClient/DXGUI/Generic/GameSessionTextBox.cs)
+
+_（继承自 [XNATextBox](#xnatextbox)）_
+
+游戏大厅/战役用的文本框游戏选项。将输入的文本（配置 `IntegerOnly` 时为解析后的整数值）写入 spawn INI。
+
+```ini
+[SOMEGAMESESSIONTEXTBOX]                   ; GameSessionTextBox
+OptionName=                                ; string,  选项显示名称。
+DefaultValue=                              ; string,  默认（初始）文本。`Text` 键同样会被记录为默认文本。
+SpawnIniOption=                            ; string,  值写入的 spawn INI 键名。
+SpawnIniProject=Settings                   ; string,  写入的 spawn INI 段名。默认 `Settings`。
+SpawnIniValueCheck=false                   ; boolean, 为 true 时空值不写入。
+SpawnWriteCustom=false                     ; boolean, 为 true 时写入地图 INI（spawnmap.ini）而非 spawn.ini。
+DataWriteMode=STRING                       ; enum (STRING | INDEX | BOOLEAN | MAPCODE)，值的写入形式：
+                                           ;          STRING - 输入的文本，
+                                           ;          INDEX - 解析后的整数值，
+                                           ;          BOOLEAN - 值非零写 `1`，否则写 `0`，
+                                           ;          MAPCODE - 不写值；文本非空期间改为应用
+                                           ;          `CustomIniPath` 指向的 INI 文件。
+                                           ;          配置 `IntegerOnly` 且未指定 `DataWriteMode` 时
+                                           ;          自动使用 `INDEX`。
+IntegerOnly=false                          ; boolean, 限制只能输入整数值。
+MinValue=0                                 ; integer, `IntegerOnly` 时的最小值（写入值会被限制在范围内）。
+                                           ;          默认 `0`。
+MaxValue=100                               ; integer, `IntegerOnly` 时的最大值。默认 `100`。
+BroadcastToLobby=false                     ; boolean, 将此文本框纳入发往 CnCNet 大厅的 GAME 广播。
+                                           ;          必须 `IntegerOnly`（值以整数形式同步）。
+CustomIniPath=                             ; string,  相对游戏根目录的 INI 文件，文本非空时应用到
+                                           ;          spawnmap.ini（配置 `CustomWriteSpawn` 时应用到
+                                           ;          spawn.ini）。与 `DataWriteMode` 无关，行为与
+                                           ;          `GameSessionCheckBox` 一致。
+CustomWriteSpawn=false                     ; boolean, 将 `CustomIniPath` 应用到 spawn.ini 而非 spawnmap.ini。
+MapCodeModePath=                           ; string,  `CustomIniPath` 的基础目录前缀。
+MaximumTextLength=                         ; 继承自 `XNATextBox`。
+ShowInGameList=false                       ; boolean, 在游戏列表中显示此文本框的图标。图标按解析后的值选择
+                                           ;          （非零用 `EnabledIcon`，零用 `DisabledIcon`），与
+                                           ;          `GameSessionTrackbar` 相同。
+ShowInGameListOnRight=false                ; boolean, 图标显示在房间行右侧。
+ShowInGameInformationPanel=false           ; boolean, 在信息面板中显示此文本框。
+ShowInGameInformationPanelAsIconOnly=false ; boolean, 信息面板仅显示图标。
+EnabledIcon=                               ; string,  解析后的值非零时显示的图标。
+DisabledIcon=                              ; string,  解析后的值为零时显示的图标。
+SortOrder=0                                ; integer, 图标排序，值越小越靠前。
+ShowInFilters=false                        ; boolean, 在游戏列表过滤器窗口中为该文本框提供"全部/开启/关闭"筛选
+                                           ;          （"开启"匹配任意非零值）。
+```
+
+输入过程中即时校验整数格式（符号、数字、前导零）；最小/最大范围在写入值时强制，而不是在输入过程中。文本框值可通过 `MPMaps.ini` / `GameOptions.ini` 的 `[ForcedOptions]` 段按地图或游戏模式强制（整数值按控件名匹配；强制后控件锁定）。
+
+#### [CampaignTextBox](https://github.com/CnCNet/xna-cncnet-client/blob/develop/DXMainClient/DXGUI/Campaign/CampaignTextBox.cs)
+
+_（继承自 [GameSessionTextBox](#gamesessiontextbox)）_
+
+在 `CampaignSelector.ini` 中为战役文本框使用此控件类型。继承 `GameSessionTextBox` 的全部属性。输入文本持久化到战役设置 INI 的 `[GameOptions]` 段（键名 = 控件名）。`SpawnWriteCustom`、`DataWriteMode=MAPCODE` 与 `CustomIniPath` 在 `ClientDefinitions.ini` 中 `CopyMissionsToSpawnmapINI` 被禁用时会在战役文本框上抛出异常。战役设置不需要在玩家之间同步，因此允许自由文本（不配 `IntegerOnly`）。
+
+```ini
+[SOMECAMPAIGNTEXTBOX]                  ; CampaignTextBox
+ResetToDefaultOnGameExit=false         ; boolean, 游戏退出时将文本框重置为默认文本。
+```
+
+#### [GameLobbyTextBox](https://github.com/CnCNet/xna-cncnet-client/blob/develop/DXMainClient/DXGUI/Multiplayer/GameLobby/GameLobbyTextBox.cs)
+
+_（继承自 [GameSessionTextBox](#gamesessiontextbox)）_
+
+在 `GameLobbyBase.ini` 中为游戏大厅文本框使用此控件类型。继承 `GameSessionTextBox` 的全部属性。多人大厅内强制要求 `IntegerOnly=true`（值以整数形式在玩家之间同步），缺失时启动即抛出异常；遭遇战大厅允许自由文本。多人大厅中仅主机可编辑值；仅 `IntegerOnly` 文本框会保存到游戏选项预设（`GameOptionsPresets.ini` 的 `TextBoxValues` 条目）。
+
 ### XNAOptionsPanel 控件
 
 
@@ -1384,6 +1514,37 @@ CopyFilePath=                        ; string,  基准源路径（相对于游�
                                      ;          条目的源路径（所有选项共享同一基准）。默认：无。
 PasteFilePath=                       ; string,  基准目标路径（相对于游戏根目录），会前置到每条 `ItemXFileN`
                                      ;          条目的目标路径。默认：无。
+```
+
+#### [SettingTrackbar](https://github.com/CnCNet/xna-cncnet-client/blob/develop/ClientGUI/Settings/SettingTrackbar.cs)
+
+_（继承自 [XNATrackbar](#xnatrackbar)）_
+
+用于在用户设置 INI 中设置整数值的滑动条。
+
+```ini
+[SOMESETTINGTRACKBAR]            ; SettingTrackbar
+DefaultValue=0                   ; integer, 默认滑动条值；作为初始值应用。
+SettingSection=CustomSettings    ; string,  设置保存到设置 INI 的段名。默认 `CustomSettings`。
+SettingKey=                      ; string,  设置保存到设置 INI 的键名。默认为 `控件名_Value`。
+RestartRequired=false            ; boolean, 应用此设置是否需要重启客户端。
+ResetToDefaultOnGameExit=false   ; boolean, 游戏退出时将设置重置为默认值。
+```
+
+#### [SettingTextBox](https://github.com/CnCNet/xna-cncnet-client/blob/develop/ClientGUI/Settings/SettingTextBox.cs)
+
+_（继承自 [XNATextBox](#xnatextbox)）_
+
+用于在用户设置 INI 中设置字符串值的文本框。
+
+```ini
+[SOMESETTINGTEXTBOX]             ; SettingTextBox
+DefaultValue=                    ; string,  默认文本；作为初始文本应用。
+MaximumTextLength=               ; 继承自 `XNATextBox`。
+SettingSection=CustomSettings    ; string,  设置保存到设置 INI 的段名。默认 `CustomSettings`。
+SettingKey=                      ; string,  设置保存到设置 INI 的键名。默认为 `控件名_Value`。
+RestartRequired=false            ; boolean, 应用此设置是否需要重启客户端。
+ResetToDefaultOnGameExit=false   ; boolean, 游戏退出时将设置重置为默认文本。
 ```
 
 #### 附录：文件操作选项
@@ -2547,6 +2708,9 @@ Height=0                              ; integer,（非等距地图）地图高�
 
 [ForcedOptions]
 ; 键成为强制的复选框/下拉框值（固定段名）。
+; 整数值同时会强制游戏大厅滑动条与文本框（按控件名匹配）：值应用到
+; `GameLobbyTrackbar.Value` / `GameLobbyTextBox.Value` 并锁定该控件。
+; 布尔值仅对复选框生效。
 
 [ForcedSpawnIniOptions]
 ; 键写入 spawn.ini（固定段名）。
@@ -2713,6 +2877,9 @@ AnotherOption=value
 CheckBoxValues=chkCrates:1,chkShortGame:1    ; 逗号分隔的 `控件名:值` 对（0 = 未勾选，1 = 勾选）。
 DropDownValues=ddTechLevel:7,ddStartingCredits:5 ; 逗号分隔的 `控件名:索引` 对（所选选项索引）。
 DropDownCustomValues=ddTechLevel:100|200,ddStartingCredits: ; 逗号分隔的 `控件名:值` 对（自定义值）。
+TrackbarValues=trbMyOption:5000              ; 逗号分隔的 `控件名:值` 对（滑动条值）。
+TextBoxValues=tbMyOption:100                 ; 逗号分隔的 `控件名:值` 对（解析后的整数值；
+                                             ;          仅 `IntegerOnly` 文本框会保存到预设）。
 ```
 
 ### GameCollectionConfig.ini
